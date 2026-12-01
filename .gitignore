@@ -34,3 +34,4 @@ logs/
 *.gguf
 .cache/
 demo/linkedin_post.md
+demo/out/
