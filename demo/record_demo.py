@@ -1,13 +1,14 @@
 """
 Automatisches Demo-Video für den Hamburger Theaterbot (LinkedIn, 1280x720, ohne Ton).
+Stil: 80s Neon Hacker / Synthwave-Akzente, zügiges Pacing, Klick-Effekte, Zeitraffer-HUD.
 
 Voraussetzungen:
   1. Echtes Backend läuft unter http://127.0.0.1:8000/ (THEATERBOT_MOCK=0)
-  2. Claude Haiku und Apertus 8B stehen auf status="ready" (Apertus vorher in der UI aktivieren)
-  3. Playwright + Chromium installiert (und optional ffmpeg für automatischen Zeitraffer + MP4-Export)
+  2. Claude Haiku und Apertus 8B stehen auf status="ready"
+  3. Playwright + Chromium + ffmpeg installiert
 
 Aufruf:
-  .venv/bin/python demo/record_demo.py --repo-url "github.com/andreas-politzer/..."
+  .venv/bin/python demo/record_demo.py --repo-url "github.com/andreas-politzer/hamburg-theatre-bot"
 """
 
 from __future__ import annotations
@@ -47,41 +48,117 @@ def preflight_check() -> None:
             status = m.get("status") if m else "unbekannt"
             sys.exit(
                 f"Fehler: Modell '{req_id}' ist nicht bereit (Status: {status}). "
-                "Bitte Apertus zuerst in der Oberfläche aktivieren und warten, bis es 'bereit' ist."
+                "Bitte Apertus zuerst in der Oberfläche aktivieren."
             )
 
     print("Preflight OK: Echtes Backend aktiv, Haiku & Apertus sind bereit.")
 
 
-SUBTITLE_JS = """
+OVERLAY_JS = """
 (() => {
-  if (document.getElementById('demo-subtitle')) return;
+  if (document.getElementById('demo-hud')) return;
   const style = document.createElement('style');
   style.textContent = `
+    /* Dezente 80s CRT-Scanlines */
+    #demo-scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99990;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      opacity: 0.45;
+    }
+
+    /* 80s Neon REC-HUD oben links */
+    #demo-hud {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: rgba(8, 8, 16, 0.85);
+      border: 1px solid #00f0ff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+      color: #00f0ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 99995;
+      pointer-events: none;
+    }
+    #demo-hud .hud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff2a85;
+      box-shadow: 0 0 10px #ff2a85;
+      animation: demoBlink 0.9s infinite;
+    }
+    #demo-hud.is-ff {
+      border-color: #ff2a85;
+      color: #ff2a85;
+      box-shadow: 0 0 18px rgba(255, 42, 133, 0.65);
+    }
+    @keyframes demoBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    /* Neon Klick-Ripple */
+    .demo-ripple {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      margin-left: -18px;
+      margin-top: -18px;
+      border-radius: 50%;
+      border: 3px solid #00f0ff;
+      box-shadow: 0 0 16px #00f0ff, inset 0 0 10px #ff2a85;
+      pointer-events: none;
+      z-index: 99998;
+      animation: demoRipple 0.45s ease-out forwards;
+    }
+    @keyframes demoRipple {
+      0% { transform: scale(0.35); opacity: 1; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+
+    /* Knallige 80s-Neon-Untertitel */
     #demo-subtitle {
       position: fixed;
       left: 50%;
-      bottom: 22px;
+      bottom: 20px;
       transform: translateX(-50%);
-      max-width: 88%;
-      padding: 10px 20px;
-      background: rgba(10, 11, 16, 0.88);
+      max-width: 90%;
+      padding: 11px 22px;
+      background: rgba(7, 7, 16, 0.92);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-left: 4px solid #ff5a26;
-      border-radius: 6px;
+      border: 1px solid #00f0ff;
+      border-left: 5px solid #ff2a85;
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.32), 0 8px 28px rgba(0, 0, 0, 0.65);
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.01em;
+      font-weight: 800;
+      letter-spacing: 0.015em;
       text-align: center;
       z-index: 99999;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
       opacity: 0;
-      transition: opacity 0.2s ease;
+      transition: opacity 0.16s ease;
       pointer-events: none;
     }
     #demo-subtitle.is-visible { opacity: 1; }
+
+    /* 80s Synthwave-Grid Endcard */
     #demo-endcard {
       position: fixed;
       inset: 0;
@@ -89,50 +166,94 @@ SUBTITLE_JS = """
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
-      background: rgba(9, 10, 15, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: #f6f5f2;
+      gap: 20px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 42, 133, 0.28), transparent 55%),
+        radial-gradient(circle at 50% 80%, rgba(0, 240, 255, 0.22), transparent 60%),
+        linear-gradient(180deg, #070712 0%, #100820 100%);
+      color: #ffffff;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
       z-index: 100000;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.28s ease;
+      overflow: hidden;
+    }
+    #demo-endcard::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      pointer-events: none;
     }
     #demo-endcard.is-visible { opacity: 1; }
     #demo-endcard .ec-kicker {
+      position: relative;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14px;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #d27aff;
+      color: #00f0ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
       font-weight: 700;
     }
     #demo-endcard .ec-title {
-      font-size: 52px;
+      position: relative;
+      font-size: 56px;
       font-weight: 900;
       letter-spacing: -0.03em;
       margin: 0;
       text-align: center;
+      text-shadow: 0 0 24px rgba(255, 42, 133, 0.45);
     }
-    #demo-endcard .ec-accent { color: #ff5a26; }
+    #demo-endcard .ec-accent {
+      color: #ff2a85;
+      text-shadow: 0 0 18px rgba(255, 42, 133, 0.85);
+    }
     #demo-endcard .ec-repo {
+      position: relative;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 18px;
-      padding: 8px 18px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+      padding: 10px 22px;
+      border: 2px solid #00f0ff;
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+      background: rgba(7, 7, 18, 0.8);
       color: #ffffff;
     }
   `;
   document.head.appendChild(style);
+
+  const scan = document.createElement('div');
+  scan.id = 'demo-scanlines';
+  document.body.appendChild(scan);
+
+  const hud = document.createElement('div');
+  hud.id = 'demo-hud';
+  hud.innerHTML = '<span class="hud-dot"></span><span id="demo-hud-text">REC // HAMBURG 26-27 // LOCAL AI</span>';
+  document.body.appendChild(hud);
+
   const sub = document.createElement('div');
   sub.id = 'demo-subtitle';
   document.body.appendChild(sub);
 })();
 """
+
+
+def set_hud(page, text: str, fast_forward: bool = False) -> None:
+    page.evaluate(
+        """([txt, ff]) => {
+          const hud = document.getElementById('demo-hud');
+          const label = document.getElementById('demo-hud-text');
+          if (!hud || !label) return;
+          label.textContent = txt;
+          hud.classList.toggle('is-ff', Boolean(ff));
+        }""",
+        [text, fast_forward],
+    )
 
 
 def set_subtitle(page, text: str | None) -> None:
@@ -151,6 +272,26 @@ def set_subtitle(page, text: str | None) -> None:
     )
 
 
+def click_with_ripple(page, selector: str) -> None:
+    loc = page.locator(selector).first
+    box = loc.bounding_box()
+    if box:
+        cx = box["x"] + box["width"] / 2
+        cy = box["y"] + box["height"] / 2
+        page.evaluate(
+            """([x, y]) => {
+              const r = document.createElement('div');
+              r.className = 'demo-ripple';
+              r.style.left = x + 'px';
+              r.style.top = y + 'px';
+              document.body.appendChild(r);
+              setTimeout(() => r.remove(), 500);
+            }""",
+            [cx, cy],
+        )
+    loc.click()
+
+
 def show_endcard(page, repo_url: str) -> None:
     set_subtitle(page, None)
     page.evaluate(
@@ -158,7 +299,7 @@ def show_endcard(page, repo_url: str) -> None:
           const card = document.createElement('div');
           card.id = 'demo-endcard';
           card.innerHTML = `
-            <div class="ec-kicker">HAMBURG THEATERBOT // EUROPEAN LOCAL AI</div>
+            <div class="ec-kicker">HAMBURG THEATRE BOT // EUROPEAN LOCAL AI</div>
             <h1 class="ec-title">Use it. <span class="ec-accent">Test it.</span> Build with it.</h1>
             ${repo ? `<div class="ec-repo"></div>` : ''}
           `;
@@ -179,9 +320,9 @@ def build_final_mp4(raw_webm: Path, out_mp4: Path, wait_start: float, wait_end: 
         return False
 
     wait_dur = max(0.0, wait_end - wait_start)
-    # Wenn die Wartezeit bei Apertus > 4 s war, beschleunigen wir exakt dieses Segment auf ~2.5 s
-    if wait_dur > 4.0:
-        speed = wait_dur / 2.5
+    # Wartezeit bei Apertus knackig auf ~1.8 s Zeitraffer zusammenschneiden
+    if wait_dur > 3.0:
+        speed = wait_dur / 1.8
         filter_complex = (
             f"[0:v]trim=start=0:end={wait_start:.2f},setpts=PTS-STARTPTS[v0];"
             f"[0:v]trim=start={wait_start:.2f}:end={wait_end:.2f},setpts=(PTS-STARTPTS)/{speed:.2f}[v1];"
@@ -234,47 +375,49 @@ def record(repo_url: str, theme: str) -> None:
         )
         page = context.new_page()
 
-        # Gewünschtes Theme vorab setzen
         page.add_init_script(f"localStorage.setItem('theaterbot_theme', '{theme}');")
 
         t_rec_start = time.monotonic()
         page.goto(BASE_URL, wait_until="networkidle")
-        page.evaluate(SUBTITLE_JS)
-        page.wait_for_timeout(400)
+        page.evaluate(OVERLAY_JS)
+        page.wait_for_timeout(300)
 
-        # a) Termine-Ansicht (~3 s)
+        # a) Termine-Ansicht (~2.5 s, mit kurzem dynamischem Scroll)
         print("Szene 1: Termine-Ansicht...")
-        page.click('button[data-view="events"]')
+        click_with_ripple(page, 'button[data-view="events"]')
         page.wait_for_selector("#events-list .ticket-card", timeout=15_000)
         set_subtitle(page, "Live schedules of 12 Hamburg theatres — direct filter, zero LLM.")
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(1200)
+        page.evaluate("window.scrollTo({ top: 240, behavior: 'smooth' })")
+        page.wait_for_timeout(1100)
+        page.evaluate("window.scrollTo({ top: 0, behavior: 'smooth' })")
+        page.wait_for_timeout(300)
 
-        # b) Dropdown "12 Bühnen" (~2 s)
+        # b) Dropdown "12 Bühnen" (~1.6 s)
         print("Szene 2: 12 Bühnen Dropdown...")
         set_subtitle(page, "12 public Hamburg theatre calendars — linked directly to the venues.")
-        page.click("#houses-summary")
-        page.wait_for_timeout(1600)
-        page.click("#houses-summary")
-        page.wait_for_timeout(400)
+        click_with_ripple(page, "#houses-summary")
+        page.wait_for_timeout(1300)
+        click_with_ripple(page, "#houses-summary")
+        page.wait_for_timeout(250)
 
-        # c) Chat: Schnelle Python-Antwort (~4 s)
+        # c) Chat: Schnelle Python-Antwort (~3.8 s)
         print("Szene 3: Chat (Thalia Theater heute)...")
-        page.click('button[data-view="chat"]')
-        page.wait_for_timeout(300)
+        click_with_ripple(page, 'button[data-view="chat"]')
+        page.wait_for_timeout(250)
         set_subtitle(page, "Asking in German: 'What is playing at Thalia Theater today?'")
-        page.click("#chat-input")
-        page.type("#chat-input", "Was läuft heute im Thalia Theater?", delay=28)
-        page.click("#send-btn")
+        click_with_ripple(page, "#chat-input")
+        page.type("#chat-input", "Was läuft heute im Thalia Theater?", delay=16)
+        click_with_ripple(page, "#send-btn")
         page.wait_for_selector("#chat-messages .msg--assistant", timeout=60_000)
-        set_subtitle(page, "Answered directly from the data in Python — with verified ticket links.")
-        page.wait_for_timeout(3400)
+        set_subtitle(page, "Answered directly from the data in Python — with ticket links from the schedule.")
+        page.wait_for_timeout(2700)
 
-        # d) Vergleichsmodus: Bahn-Frage an Haiku & Apertus (~10 s im fertigen Schnitt)
+        # d) Vergleichsmodus: Bahn-Frage an Haiku & Apertus (~8.5 s im fertigen Schnitt)
         print("Szene 4: Vergleichsmodus (Haiku vs. Apertus 8B)...")
-        page.click('button[data-view="compare"]')
-        page.wait_for_timeout(300)
+        click_with_ripple(page, 'button[data-view="compare"]')
+        page.wait_for_timeout(250)
 
-        # Sicherstellen, dass genau haiku und apertus angehakt sind
         for model_id, should_check in (("haiku", True), ("apertus", True), ("eurollm", False)):
             cb = page.locator(f'#compare-model-checks input[value="{model_id}"]')
             if cb.count() > 0:
@@ -287,28 +430,43 @@ def record(repo_url: str, theme: str) -> None:
             page,
             "Claude Haiku (cloud) vs. Apertus 8B (local): 'How do I take the train to Thalia Theater?'",
         )
-        page.click("#compare-input")
-        page.type("#compare-input", "Wie komme ich mit der Bahn zum Thalia Theater?", delay=24)
-        page.wait_for_timeout(400)
+        click_with_ripple(page, "#compare-input")
+        page.type("#compare-input", "Wie komme ich mit der Bahn zum Thalia Theater?", delay=15)
+        page.wait_for_timeout(250)
 
         wait_start = time.monotonic() - t_rec_start
-        page.click("#compare-submit-btn")
-        set_subtitle(page, "Running locally on a 16 GB MacBook Air (sped up)…")
-        page.wait_for_selector("#compare-results .compare-card", timeout=290_000)
-        # Warten, bis beide Spalten im DOM sind
+        set_hud(page, "FAST FORWARD // LOCAL 8B ON 16 GB MACBOOK AIR", fast_forward=True)
+        click_with_ripple(page, "#compare-submit-btn")
+        set_subtitle(page, "Running locally on a 16 GB MacBook Air (fast-forward)…")
         page.wait_for_function(
             "() => document.querySelectorAll('#compare-results .compare-card').length >= 2",
             timeout=290_000,
         )
         wait_end = time.monotonic() - t_rec_start
+        set_hud(page, "REC // RESULT // CLOUD VS. EUROPEAN LOCAL AI", fast_forward=False)
 
-        set_subtitle(page, "Haiku: not in the data.   |   Apertus 8B: invents a train line.")
-        page.wait_for_timeout(6500)
+        # Vergleichsspalten sauber ins Bild scrollen
+        page.evaluate(
+            "document.getElementById('compare-results')?.scrollIntoView({ behavior: 'smooth', block: 'center' })"
+        )
 
-        # e) Endbild (~3 s)
+        # Echte Antworten kurz im Terminal ausgeben, damit der Untertitel sofort gegenprüfbar ist
+        card_texts = page.eval_on_selector_all(
+            "#compare-results .compare-card",
+            "els => els.map(e => e.innerText.trim())",
+        )
+        print("\n--- Aufgenommene Vergleichsantworten (bitte gegen Untertitel prüfen) ---")
+        for idx, txt in enumerate(card_texts, 1):
+            print(f"[Spalte {idx}] {txt[:260].replace(chr(10), ' ')}")
+        print("-----------------------------------------------------------------------\n")
+
+        set_subtitle(page, "Haiku: not in the data.   |   Apertus 8B: invents a train station.")
+        page.wait_for_timeout(5200)
+
+        # e) 80s Neon Endbild (~2.8 s)
         print("Szene 5: Endbild...")
         show_endcard(page, repo_url)
-        page.wait_for_timeout(3200)
+        page.wait_for_timeout(2800)
 
         video = page.video
         context.close()
@@ -330,7 +488,7 @@ def record(repo_url: str, theme: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Nimmt das LinkedIn-Demo-Video des Theaterbots auf.")
     parser.add_argument("--repo-url", default="", help="GitHub-Link für das Endbild (optional)")
-    parser.add_argument("--theme", choices=["light", "dark"], default="light", help="Start-Theme (Standard: light)")
+    parser.add_argument("--theme", choices=["light", "dark"], default="dark", help="Start-Theme (Standard: dark)")
     args = parser.parse_args()
 
     preflight_check()
