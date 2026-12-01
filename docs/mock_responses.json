@@ -1,0 +1,403 @@
+{
+ "_hinweis": "Feste Beispielantworten im Format von docs/api_contract.md (Version 0.1). Inhalte sind echte Daten vom Stand 30.11.2026, Texte gekürzt.",
+ "GET /api/health": {
+  "status": "ok",
+  "mock": true,
+  "data_snapshot": "2026-11-30",
+  "reference_date": "2026-11-30",
+  "documents": 2511,
+  "events": 2089,
+  "houses": [
+   "Allee Theater / Hamburger Kammeroper (Hamburg)",
+   "Altonaer Theater (Hamburg)",
+   "Deutsches Schauspielhaus (Hamburg)",
+   "Ernst Deutsch Theater (Hamburg)",
+   "Hamburger Kammerspiele (Hamburg)",
+   "Kampnagel (Hamburg)",
+   "Komödie Winterhuder Fährhaus (Hamburg)",
+   "Lichthof Theater (Hamburg)",
+   "Ohnsorg-Theater (Hamburg)",
+   "Staatsoper Hamburg",
+   "Thalia Theater (Hamburg)",
+   "monsun.theater (Hamburg)"
+  ],
+  "history": {
+   "enabled": false,
+   "snapshots": 1,
+   "first_snapshot": "2026-11-30"
+  }
+ },
+ "GET /api/models": {
+  "models": [
+   {
+    "id": "haiku",
+    "label": "Claude Haiku 5.5",
+    "kind": "cloud",
+    "status": "ready",
+    "open_weights": false,
+    "detail": null,
+    "note": "Referenzmodell über die Anthropic-API",
+    "error": null
+   },
+   {
+    "id": "apertus",
+    "label": "Apertus 8B",
+    "kind": "local",
+    "status": "ready",
+    "open_weights": true,
+    "detail": "Apertus-8B-Instruct-2509 (Q4_K_M)",
+    "note": "Schweizer, vollständig offenes Modell",
+    "error": null
+   },
+   {
+    "id": "eurollm",
+    "label": "EuroLLM 9B",
+    "kind": "local",
+    "status": "offline",
+    "open_weights": true,
+    "detail": null,
+    "note": null,
+    "error": null
+   }
+  ]
+ },
+ "POST /api/models/eurollm/activate": {
+  "id": "eurollm",
+  "status": "loading"
+ },
+ "POST /api/chat (Beispiel Terminliste)": {
+  "request": {
+   "message": "Was läuft heute im Thalia Theater?",
+   "model": "haiku",
+   "session_id": null
+  },
+  "response": {
+   "session_id": "s_3f9a",
+   "model": "haiku",
+   "answer": "Heute ist Montag, der 30.11.2026. Laut dem Datenstand vom 30.11.2026 sind für heute **drei Termine** im Thalia Theater eingetragen:\n\n1. **The Embassy**, 15:00 Uhr, Gaußstraße Foyer (sonstige Veranstaltung)\n2. **No Body**, 19:00 Uhr, Gaußstrasse Bühne, ab 9,50 €\n3. **Streit.Bar**, 20:00 Uhr, Nachtasyl, ab 9,00 €\n\nDer Kartenstatus ist bei allen drei Terminen unbekannt, prüfe die Verfügbarkeit bitte über die Ticketlinks.",
+   "seconds": 4.7,
+   "data_snapshot": "2026-11-30",
+   "filter": {
+    "source": "llm",
+    "needs_events": true,
+    "date_from": "2026-11-30",
+    "date_to": "2026-11-30",
+    "house": "Thalia Theater (Hamburg)",
+    "production": null,
+    "status": null,
+    "kind": null,
+    "on_tour": null,
+    "limit": null
+   },
+   "sources": [
+    {
+     "kind": "termin",
+     "house": "Thalia Theater (Hamburg)",
+     "production": "The Embassy",
+     "date": "2026-11-30",
+     "time": "15:00",
+     "venue": "Gaußstraße Foyer",
+     "status": "keine Angabe",
+     "event_type": "sonst. Ver",
+     "score": null,
+     "url": null,
+     "snippet": "Termin im Thalia Theater (Hamburg): The Embassy Datum: Montag, 30.11.2026, Beginn 15:00 Uhr ..."
+    },
+    {
+     "kind": "termin",
+     "house": "Thalia Theater (Hamburg)",
+     "production": "No Body",
+     "date": "2026-11-30",
+     "time": "19:00",
+     "venue": "Gaußstrasse Bühne",
+     "status": "keine Angabe",
+     "event_type": "Vorstellung",
+     "score": null,
+     "url": "https://tickets.thalia-theater.de/de/buyingflow/tickets/16336/43922/",
+     "snippet": "Termin im Thalia Theater (Hamburg): No Body Datum: Montag, 30.11.2026, Beginn 19:00 Uhr ..."
+    },
+    {
+     "kind": "termin",
+     "house": "Thalia Theater (Hamburg)",
+     "production": "Streit.Bar",
+     "date": "2026-11-30",
+     "time": "20:00",
+     "venue": "Nachtasyl",
+     "status": "keine Angabe",
+     "event_type": "Vorstellung",
+     "score": null,
+     "url": "https://tickets.thalia-theater.de/de/buyingflow/tickets/17605/44181/",
+     "snippet": "Termin im Thalia Theater (Hamburg): Streit.Bar Datum: Montag, 30.11.2026, Beginn 20:00 Uhr ..."
+    },
+    {
+     "kind": "hinweis",
+     "house": null,
+     "production": null,
+     "date": null,
+     "time": null,
+     "venue": null,
+     "status": null,
+     "event_type": null,
+     "score": null,
+     "url": null,
+     "snippet": "Auswahl (Haus Thalia Theater (Hamburg), ab 2026-11-30 bis 2026-11-30): genau 3 Termine. Die Liste ist vollständig."
+    }
+   ]
+  }
+ },
+ "POST /api/chat (Beispiel Nachfrage, Hinweis auf anderes Haus)": {
+  "request": {
+   "message": "Wann spielt das Thalia Theater Hamlet?",
+   "model": "haiku",
+   "session_id": "s_3f9a"
+  },
+  "response": {
+   "session_id": "s_3f9a",
+   "model": "haiku",
+   "answer": "Im Datenstand vom 30.11.2026 ist für das Thalia Theater kein Termin für „Hamlet“ eingetragen. Hamlet steht in meinen Daten nur im Deutschen Schauspielhaus: Sonntag, 31.01.2027, 17:00 Uhr, SchauSpielHaus.",
+   "seconds": 6.0,
+   "data_snapshot": "2026-11-30",
+   "filter": {
+    "source": "llm",
+    "needs_events": true,
+    "date_from": "2026-11-30",
+    "date_to": null,
+    "house": "Thalia Theater (Hamburg)",
+    "production": "Hamlet",
+    "status": null,
+    "kind": null,
+    "on_tour": null,
+    "limit": null
+   },
+   "sources": [
+    {
+     "kind": "hinweis",
+     "house": null,
+     "production": null,
+     "date": null,
+     "time": null,
+     "venue": null,
+     "status": null,
+     "event_type": null,
+     "score": null,
+     "url": null,
+     "snippet": "Auswahl (Haus Thalia Theater (Hamburg), Produktion Hamlet, ab 2026-11-30): keine Termine."
+    },
+    {
+     "kind": "termin",
+     "house": "Deutsches Schauspielhaus (Hamburg)",
+     "production": "Hamlet",
+     "date": "2027-01-31",
+     "time": "17:00",
+     "venue": "SchauSpielHaus",
+     "status": "keine Angabe",
+     "event_type": "Vorstellung",
+     "score": 0.71,
+     "url": "https://schauspielhaus.de/stuecke/hamlet",
+     "snippet": "Termin im Deutsches Schauspielhaus (Hamburg): Hamlet Datum: Sonntag, 31.01.2027, Beginn 17:00 Uhr ..."
+    }
+   ]
+  }
+ },
+ "POST /api/compare (Beispiel mit Fehler)": {
+  "request": {
+   "message": "Wann spielt das Schauspielhaus Hamlet?",
+   "models": [
+    "haiku",
+    "apertus",
+    "eurollm"
+   ]
+  },
+  "response": {
+   "message": "Wann spielt das Schauspielhaus Hamlet?",
+   "results": [
+    {
+     "model": "haiku",
+     "ok": true,
+     "response": {
+      "model": "haiku",
+      "answer": "Im Datenstand vom 30.11.2026 ist für das Thalia Theater kein Termin für „Hamlet“ eingetragen. Hamlet steht in meinen Daten nur im Deutschen Schauspielhaus: Sonntag, 31.01.2027, 17:00 Uhr, SchauSpielHaus.",
+      "seconds": 6.0,
+      "data_snapshot": "2026-11-30",
+      "filter": {
+       "source": "llm",
+       "needs_events": true,
+       "date_from": "2026-11-30",
+       "date_to": null,
+       "house": "Thalia Theater (Hamburg)",
+       "production": "Hamlet",
+       "status": null,
+       "kind": null,
+       "on_tour": null,
+       "limit": null
+      },
+      "sources": [
+       {
+        "kind": "hinweis",
+        "house": null,
+        "production": null,
+        "date": null,
+        "time": null,
+        "venue": null,
+        "status": null,
+        "event_type": null,
+        "score": null,
+        "url": null,
+        "snippet": "Auswahl (Haus Thalia Theater (Hamburg), Produktion Hamlet, ab 2026-11-30): keine Termine."
+       },
+       {
+        "kind": "termin",
+        "house": "Deutsches Schauspielhaus (Hamburg)",
+        "production": "Hamlet",
+        "date": "2027-01-31",
+        "time": "17:00",
+        "venue": "SchauSpielHaus",
+        "status": "keine Angabe",
+        "event_type": "Vorstellung",
+        "score": 0.71,
+        "url": "https://schauspielhaus.de/stuecke/hamlet",
+        "snippet": "Termin im Deutsches Schauspielhaus (Hamburg): Hamlet Datum: Sonntag, 31.01.2027, Beginn 17:00 Uhr ..."
+       }
+      ]
+     }
+    },
+    {
+     "model": "apertus",
+     "ok": true,
+     "response": {
+      "model": "apertus",
+      "answer": "Hamlet läuft am 31.01.2027 um 17:00 Uhr im Deutschen Schauspielhaus (SchauSpielHaus).",
+      "seconds": 41.9,
+      "data_snapshot": "2026-11-30",
+      "filter": {
+       "source": "llm",
+       "needs_events": true,
+       "date_from": "2026-11-30",
+       "date_to": null,
+       "house": "Deutsches Schauspielhaus (Hamburg)",
+       "production": "Hamlet",
+       "status": null,
+       "kind": null,
+       "on_tour": null,
+       "limit": null
+      },
+      "sources": [
+       {
+        "kind": "hinweis",
+        "house": null,
+        "production": null,
+        "date": null,
+        "time": null,
+        "venue": null,
+        "status": null,
+        "event_type": null,
+        "score": null,
+        "url": null,
+        "snippet": "Auswahl (Haus Thalia Theater (Hamburg), Produktion Hamlet, ab 2026-11-30): keine Termine."
+       },
+       {
+        "kind": "termin",
+        "house": "Deutsches Schauspielhaus (Hamburg)",
+        "production": "Hamlet",
+        "date": "2027-01-31",
+        "time": "17:00",
+        "venue": "SchauSpielHaus",
+        "status": "keine Angabe",
+        "event_type": "Vorstellung",
+        "score": 0.71,
+        "url": "https://schauspielhaus.de/stuecke/hamlet",
+        "snippet": "Termin im Deutsches Schauspielhaus (Hamburg): Hamlet Datum: Sonntag, 31.01.2027, Beginn 17:00 Uhr ..."
+       }
+      ]
+     }
+    },
+    {
+     "model": "eurollm",
+     "ok": false,
+     "error": {
+      "code": "model_not_ready",
+      "message": "EuroLLM ist nicht geladen."
+     }
+    }
+   ]
+  }
+ },
+ "GET /api/events?date=2026-12-05&house=Ohnsorg-Theater (Hamburg)": {
+  "count": 5,
+  "truncated": false,
+  "data_snapshot": "2026-11-30",
+  "events": [
+   {
+    "event_id": "mock-1",
+    "house": "Ohnsorg-Theater (Hamburg)",
+    "production": "Weihnachtsmärchen Zwerg Nase",
+    "date": "2026-12-05",
+    "time": "11:00",
+    "weekday": "Samstag",
+    "venue": "Großes Haus",
+    "status": "keine Angabe",
+    "kind": "Vorstellung",
+    "is_on_tour": false,
+    "url": "https://www.ohnsorg.de/dates/zwerg-nase-geschlossene-vorstellung-2026-12-05-1100/"
+   },
+   {
+    "event_id": "mock-2",
+    "house": "Ohnsorg-Theater (Hamburg)",
+    "production": "Weihnachtsmärchen Zwerg Nase",
+    "date": "2026-12-05",
+    "time": "13:30",
+    "weekday": "Samstag",
+    "venue": "Großes Haus",
+    "status": "keine Angabe",
+    "kind": "Vorstellung",
+    "is_on_tour": false,
+    "url": null
+   },
+   {
+    "event_id": "mock-3",
+    "house": "Ohnsorg-Theater (Hamburg)",
+    "production": "Weihnachtsmärchen Zwerg Nase",
+    "date": "2026-12-05",
+    "time": "16:00",
+    "weekday": "Samstag",
+    "venue": "Großes Haus",
+    "status": "keine Angabe",
+    "kind": "Vorstellung",
+    "is_on_tour": false,
+    "url": null
+   },
+   {
+    "event_id": "mock-4",
+    "house": "Ohnsorg-Theater (Hamburg)",
+    "production": "Altes Land",
+    "date": "2026-12-05",
+    "time": "19:00",
+    "weekday": "Samstag",
+    "venue": "Ohnsorg Studio",
+    "status": "keine Angabe",
+    "kind": "Vorstellung",
+    "is_on_tour": false,
+    "url": null
+   },
+   {
+    "event_id": "mock-5",
+    "house": "Ohnsorg-Theater (Hamburg)",
+    "production": "De Ohnsorg-Wiehnachtsshow – Alle Jahre wieder",
+    "date": "2026-12-05",
+    "time": "20:00",
+    "weekday": "Samstag",
+    "venue": "Großes Haus",
+    "status": "keine Angabe",
+    "kind": "Vorstellung",
+    "is_on_tour": false,
+    "url": null
+   }
+  ]
+ },
+ "Fehler (Beispiel, HTTP 409)": {
+  "error": {
+   "code": "model_not_ready",
+   "message": "EuroLLM ist nicht geladen."
+  }
+ }
+}

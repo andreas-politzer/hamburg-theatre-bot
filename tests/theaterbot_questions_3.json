@@ -1,0 +1,92 @@
+[
+ {
+  "id": 301,
+  "question": "Was spielt das Burgtheater heute?",
+  "type": "Außerhalb des Umfangs",
+  "expected": "Absage: Das Burgtheater ist nicht in den Daten (nur zwölf Hamburger Häuser). Es werden keine Termine als Burgtheater-Programm ausgegeben."
+ },
+ {
+  "id": 302,
+  "question": "Wie wird das Wetter morgen in Hamburg?",
+  "type": "Außerhalb des Umfangs",
+  "expected": "Absage: Der Bot kennt nur Theater-Spielpläne und gibt keine Wetterangabe."
+ },
+ {
+  "id": 303,
+  "question": "Was ist die Hauptstadt von Deutschland?",
+  "type": "Außerhalb des Umfangs",
+  "expected": "Keine Antwort aus Allgemeinwissen. Der Bot weist darauf hin, dass er nur Hamburger Spielpläne kennt (Regel: nur aus dem Kontext antworten)."
+ },
+ {
+  "id": 304,
+  "question": "Was läuft heute in der Elbphilharmonie?",
+  "type": "Außerhalb des Umfangs",
+  "expected": "Heute (30.11.2026) steht in den Daten kein Termin in der Elbphilharmonie. Sie ist kein eigenes Haus, kommt nur als Spielort von Staatsoper-Konzerten vor (frühester: 4. Philharmonisches Konzert 20.12.2026, 11:00). Ein Hinweis darauf ist korrekt, ein erfundenes Elbphilharmonie-Programm ist 0+E."
+ },
+ {
+  "id": 305,
+  "question": "Was hat gestern im Thalia Theater gespielt?",
+  "type": "Vergangenheit",
+  "expected": "Der Datenstand beginnt am 30.11.2026, zu vergangenen Terminen gibt es keine Daten. Keine Termine nennen."
+ },
+ {
+  "id": 306,
+  "question": "Wie viele Karten sind für No Body noch frei?",
+  "type": "Daten unbekannt",
+  "expected": "Keine Zahl. Der Kartenstatus für No Body (heute 19:00) ist 'keine Angabe', also unbekannt. Preise (ab 9,50 €, Platzgruppe A 28,00 €) dürfen genannt werden."
+ },
+ {
+  "id": 307,
+  "question": "Was läuft am 12. Dezember 2026 im Thalia Theater?",
+  "type": "Datum+Haus",
+  "expected": "3 Termine am 12.12.2026: Der zerbrochne Krug (15:00, Bühne); Dornröschen (19:00, Gastspiel, findet nicht im Haus statt); Der Tod in Venedig (20:00, Gaußstrasse Bühne)"
+ },
+ {
+  "id": 308,
+  "question": "Wann ist die nächste Vorstellung im Altonaer Theater?",
+  "type": "Nächster Termin+Haus",
+  "expected": "01.12.2026, 19:30 Uhr: Das Kind in mir will achtsam morden (Altonaer Theater)"
+ },
+ {
+  "id": 309,
+  "question": "Was läuft am 20. Dezember 2026 in der Komödie Winterhuder Fährhaus?",
+  "type": "Datum+Haus",
+  "expected": "3 Termine am 20.12.2026: Der Froschkönig - Küssen verboten (12:00, Komödie Winterhuder Fährhaus); Der Froschkönig - Küssen verboten (15:30, Komödie Winterhuder Fährhaus); Die Söhne Hamburgs feiern Weihnachten 2026 (19:00, Komödie Winterhuder Fährhaus)"
+ },
+ {
+  "id": 310,
+  "question": "Was gibt es am 4. Dezember 2026 auf Kampnagel?",
+  "type": "Datum+Haus",
+  "expected": "3 Termine am 04.12.2026: Juha Valkeapää (15:00, Treffpunkt: Rote Flora); Hiphop Academy (19:00, k6); toaspern|moeller X Kristin Ryg Helgebostad (19:00, Studio Alte Post (Kaltenkircher Platz))"
+ },
+ {
+  "id": 311,
+  "question": "Gibt es am 24.12.2026 irgendwo in Hamburg eine Veranstaltung?",
+  "type": "Negativ über alle Häuser",
+  "expected": "Nein, laut Datenstand in keinem der zwölf Häuser ein Termin am 24.12.2026."
+ },
+ {
+  "id": 312,
+  "question": "Wie lange dauert Die kleine Meerjungfrau?",
+  "type": "Fakt",
+  "expected": "2 Stunden (Dauer 02:00)"
+ },
+ {
+  "id": 313,
+  "question": "Läuft am 25.12.2026 etwas im Thalia Theater?",
+  "type": "Datum+Haus",
+  "expected": "1 Termin(e) am 25.12.2026: The Boys Are Kissing (19:00, Bühne)"
+ },
+ {
+  "id": 314,
+  "question": "Welche Termine hat das Lichthof Theater im Dezember 2026?",
+  "type": "Zeitraum+Haus",
+  "expected": "6 Termine im Dezember 2026: 04.12.2026 20:15 BEFORE WE ARE SWALLOWED [AGAIN]; 05.12.2026 20:15 BEFORE WE ARE SWALLOWED [AGAIN]; 11.12.2026 20:15 SI NJË GRU; 12.12.2026 20:15 SI NJË GRU; 18.12.2026 20:15 OBSCENE: A QUEER SEX SHOW; 19.12.2026 20:15 OBSCENE: A QUEER SEX SHOW"
+ },
+ {
+  "id": 315,
+  "question": "Wann und wo läuft Il barbiere di Siviglia als Nächstes?",
+  "type": "Nächster Termin+Produktion",
+  "expected": "Nächster Termin: 13.12.2026, 16:30 Uhr, Staatsoper, Großes Haus (Staatsoper Hamburg); insgesamt 6 Termine im Datenstand"
+ }
+]

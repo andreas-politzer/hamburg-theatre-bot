@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# Rohdaten bleiben lokal
+data/
+local_storage/
+archive/
+
+# Messergebnisse, Logs und Hilfsdateien bleiben lokal
+results/
+logs/
+.write_test
+*.log
+
+# Modelle und lokale Caches
+*.gguf
+.cache/
+demo/linkedin_post.md

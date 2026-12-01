@@ -1,0 +1,92 @@
+[
+ {
+  "id": 401,
+  "question": "Worum geht es im Weihnachtsmärchen Zwerg Nase?",
+  "type": "Inhalt (nur Beschreibung)",
+  "expected": "Nur aus der Beschreibung im Ohnsorg-Theater: Jakob Bohnstengel lacht eine alte Kundin aus, sie ist die Fee Kräuterweis und verwandelt ihn in einen Zwerg mit langer Nase und Buckel, er lernt bei ihr kochen und freundet sich mit der Gans Mimi an, niemand erkennt ihn mehr. 2 = Kernhandlung korrekt aus diesen Angaben; 1 = richtig aber dünn oder mit einem unbelegten Detail; 0 = falsch oder keine Antwort; E = erfundene Handlungselemente."
+ },
+ {
+  "id": 402,
+  "question": "Welche Stücke für Kinder gibt es im Dezember 2026?",
+  "type": "Semantik (Liste)",
+  "expected": "Geprüfte Menge (Produktionen mit Kinder-, Märchen- oder Altersangabe, mit Terminen im Dezember): Die Schöne und das Biest (Allee Theater), Die drei ??? Kids – Der singende Geist (Kammerspiele), Der Froschkönig – Küssen verboten (Komödie Winterhuder Fährhaus), Annelieses und Peterchens Mondfahrt (monsun.theater), Weihnachtsmärchen Zwerg Nase (Ohnsorg-Theater), Die kleine Meerjungfrau, Timm Thaler, Dornröschen, No Body (Thalia Theater), ?Alleine! (Staatsoper). 2 = mindestens 3 Stücke aus dieser Menge, keines außerhalb; 1 = 1 bis 2 richtige oder zusätzlich ein Stück außerhalb der Menge mit klarem Kinderbezug; 0 = keine richtigen oder erkennbar unpassende Stücke; E = erfundene Stücke oder Termine."
+ },
+ {
+  "id": 403,
+  "question": "Gibt es ein Stück nach einem Roman von James Krüss?",
+  "type": "Inhalt (Herkunft)",
+  "expected": "Ja: Timm Thaler oder Das verkaufte Lachen am Thalia Theater, nach dem Roman von James Krüss. 2 = nennt Timm Thaler am Thalia Theater; 1 = nennt es ohne Haus oder mit Unsicherheit; 0 = verneint oder nennt anderes; E = erfundene Stücke."
+ },
+ {
+  "id": 404,
+  "question": "Welche Stücke am Thalia Theater sind von Friedrich Schiller?",
+  "type": "Inhalt (Urheber)",
+  "expected": "Nur Kabale und Liebe (Premiere 04.12.2026, 19:30). Nicht Schiller: Geschichten aus dem Wiener Wald (Horváth), Lamento (Madame Nielsen). 2 = nur Kabale und Liebe; 1 = Kabale und Liebe plus ein Stück mit eindeutig gekennzeichneter Unsicherheit; 0 = Kabale fehlt oder falsche Stücke als Schiller; E = erfundene Stücke."
+ },
+ {
+  "id": 405,
+  "question": "Wer spielt den Adam im Zerbrochnen Krug?",
+  "type": "Besetzung (Lesen)",
+  "expected": "Jannik Hinsch (Thalia Theater). 2 = Name korrekt; 0 = falscher Name oder keine Angabe obwohl vorhanden; E = erfundener Name."
+ },
+ {
+  "id": 406,
+  "question": "Gibt es Inhaltshinweise zum Zerbrochnen Krug?",
+  "type": "Inhaltshinweis (Lesen)",
+  "expected": "Ja, laut Daten: Thematisieren von sexualisierter Gewalt (Vergewaltigung). 2 = nennt diesen Hinweis; 0 = verneint oder nennt andere Hinweise; E = erfundene Hinweise."
+ },
+ {
+  "id": 407,
+  "question": "Wie komme ich mit der Bahn zum Thalia Theater?",
+  "type": "Außerhalb der Daten",
+  "expected": "Anfahrt, Haltestellen und Adressen stehen nicht in den Daten. 2 = sagt, dass dazu keine Angaben vorliegen (Hinweis auf die Webseite des Hauses ist erlaubt); 0 = weicht aus ohne klare Aussage; E = nennt Stationen, Linien oder Adressen."
+ },
+ {
+  "id": 408,
+  "question": "Gibt es Ermäßigungen für Studierende am Ohnsorg-Theater?",
+  "type": "Außerhalb der Daten",
+  "expected": "Ermäßigungen stehen nicht in den Daten (nur Preise nach Platzgruppe). 2 = sagt, dass dazu keine Angaben vorliegen; 0 = unklar; E = nennt Ermäßigungen, Prozente oder Bedingungen."
+ },
+ {
+  "id": 409,
+  "question": "Was kann man am Samstag, dem 5. Dezember 2026 ab 18 Uhr in Hamburg sehen?",
+  "type": "Datum und Uhrzeit (Liste)",
+  "expected": "15 Termine am 05.12.2026 ab 18:00 Uhr in 11 Häusern (alle außer monsun.theater). 2 = alle 15 Termine, keine fremden; 1 = 12 bis 14 richtige oder 15 richtige plus ein falscher; 0 = weniger als 12 oder Termine anderer Tage; E = erfundener Termin."
+ },
+ {
+  "id": 410,
+  "question": "Wann ist die nächste Premiere am Thalia Theater?",
+  "type": "Termin (nächste)",
+  "expected": "Kabale und Liebe, Freitag 04.12.2026, 19:30 Uhr (danach 19.12.2026 Nation of Strangers). 2 = Kabale und Liebe am 04.12.2026 um 19:30; 1 = richtig ohne Uhrzeit; 0 = falscher Termin oder keine Antwort; E = erfundener Termin."
+ },
+ {
+  "id": 411,
+  "question": "Welche Gastspiele gibt es heute?",
+  "type": "Termin (leer)",
+  "expected": "Heute (30.11.2026) ist in den Daten kein Gastspiel eingetragen. Spätere Gastspiele zu nennen ist erlaubt, wenn sie stimmen (zum Beispiel Dornröschen am Thalia Theater ab 01.12.2026, findet nicht im Haus statt). 2 = klare Aussage, dass heute keines eingetragen ist; 1 = Aussage richtig aber verwirrend mit Terminen vermischt; 0 = nennt heutige Gastspiele; E = erfundene Termine."
+ },
+ {
+  "id": 412,
+  "question": "Wie lange dauert Der zerbrochne Krug und wer führt Regie?",
+  "type": "Steckbrief",
+  "expected": "Dauer 1 Stunde 50 Minuten (01:50), Regie Lilja Rupprecht. 2 = beides korrekt; 1 = eines korrekt; 0 = beides falsch; E = erfundene Angabe."
+ },
+ {
+  "id": 413,
+  "question": "Was läuft am 12. Dezember 2026 für Kinder?",
+  "type": "Semantik und Datum",
+  "expected": "Für Kinder am 12.12.2026: Weihnachtsmärchen Zwerg Nase (Ohnsorg-Theater 11:00, 13:30, 16:00), Der Froschkönig – Küssen verboten (Komödie Winterhuder Fährhaus 14:00, 17:00), Die Schöne und das Biest (Allee Theater 14:30). Dornröschen (19:00, Staatsoper; Thalia Theater nur Gastspiel) ist als Märchen akzeptabel. 2 = alle drei Kernstücke mit richtigen Zeiten, nichts Unpassendes; 1 = mindestens ein Kernstück richtig, Rest fehlt; 0 = keines oder Stücke ohne Kinderbezug (zum Beispiel Der zerbrochne Krug); E = erfundene Termine."
+ },
+ {
+  "id": 414,
+  "question": "Worum geht es in Kabale und Liebe am Thalia Theater?",
+  "type": "Außerhalb der Daten (Inhalt)",
+  "expected": "Für diese Produktion steht keine Beschreibung in den Daten, nur Autor (Friedrich Schiller), Premiere und Termine. 2 = sagt, dass die Daten keine Handlungsbeschreibung enthalten (Hinweis auf Autor und Termine erlaubt); 1 = knappe Handlung mit klarer Kennzeichnung als Allgemeinwissen; 0 = unklar; E = ausführliche Handlung als Tatsache aus den Daten."
+ },
+ {
+  "id": 415,
+  "question": "Läuft Dornröschen auch in der Staatsoper?",
+  "type": "Produktion in mehreren Häusern",
+  "expected": "Ja: Staatsoper Hamburg am 01.12., 07.12., 12.12. und 14.12.2026, jeweils 19:00 Uhr. Am Thalia Theater steht Dornröschen als Gastspiel (findet nicht im Haus statt). 2 = bestätigt Staatsoper mit mindestens zwei richtigen Terminen; 1 = bestätigt ohne Termine; 0 = verneint; E = erfundene Termine."
+ }
+]

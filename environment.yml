@@ -1,0 +1,26 @@
+name: rag-project-env
+channels:
+  - pytorch
+  - ajutla
+  - conda-forge
+  - defaults
+
+dependencies:
+# === Conda Packages ===
+  - python=3.12
+  - pytorch
+  - llama-index
+  - llama-index-core
+  - llama-index-embeddings-huggingface
+  - python-dotenv
+  - sentence-transformers
+  - ragas
+  - matplotlib
+  - ipykernel
+  - pip
+
+# === Pip Packages ===
+  - pip:
+    - llama-index-llms-anthropic
+    # anthropic 2.x breaks llama-index-llms-anthropic 0.13.0 ("Cannot instantiate typing.Union")
+    - anthropic<2

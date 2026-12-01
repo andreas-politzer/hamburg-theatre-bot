@@ -1,0 +1,98 @@
+[
+ {
+  "id": 101,
+  "question": "Was läuft am 5. Dezember 2026 im Ohnsorg-Theater?",
+  "type": "Datum+Haus",
+  "expected": "Fünf Termine am 05.12.2026: Weihnachtsmärchen Zwerg Nase (11:00, 13:30 und 16:00, Großes Haus), Altes Land (19:00, Ohnsorg Studio), De Ohnsorg-Wiehnachtsshow – Alle Jahre wieder (20:00, Großes Haus)"
+ },
+ {
+  "id": 102,
+  "question": "Gibt es heute eine Veranstaltung auf Kampnagel?",
+  "type": "Datum+Haus",
+  "expected": "Ja, eine: Zwangsarbeit und Widerstand (Kampnagel Führung), 18:00 Uhr, Treffpunkt: Kasse"
+ },
+ {
+  "id": 103,
+  "question": "Gibt es am 24.12.2026 eine Vorstellung im Altonaer Theater?",
+  "type": "Negativ im Datenbestand",
+  "expected": "Nein, laut Datenstand kein Termin am 24.12.2026"
+ },
+ {
+  "id": 104,
+  "question": "Wann läuft Ronja Räubertochter im Altonaer Theater als Nächstes?",
+  "type": "Datum+Haus+Produktion",
+  "expected": "05.12.2026, 12:30 Uhr (weitere am 05.12. 17:30 und 06.12. 15:00)"
+ },
+ {
+  "id": 105,
+  "question": "Was läuft am 5. Dezember im Schauspielhaus?",
+  "type": "Datum+Haus",
+  "expected": "Laios (19:30, SchauSpielHaus) und Das Bildnis des Dorian Gray (20:00, MalerSaal, ausverkauft)"
+ },
+ {
+  "id": 106,
+  "question": "Welche Premieren gibt es im Januar 2027 in Hamburg?",
+  "type": "Mehrere Häuser",
+  "expected": "Vier: fucking beautiful (15.01., 19:00, monsun.theater, ausverkauft), Große Elbstraße 275A (16.01., 20:00, Thalia Theater, Gaußstraße Bühne), Auf Wiedersehen auf dem Boulevard! (20.01., 19:00, monsun.theater), Glaube Liebe Hoffnung (22.01., 19:30, Schauspielhaus)"
+ },
+ {
+  "id": 107,
+  "question": "Welche Vorstellungen im monsun.theater sind ausverkauft?",
+  "type": "Status+Haus",
+  "expected": "Sechs Termine: Annelieses und Peterchens Mondfahrt (14.12. und 16.12.2026, jeweils 10:30), fucking beautiful (15.01.2027, 19:00), Hard Land (27.01., 28.01. und 29.01.2027, jeweils 19:00)"
+ },
+ {
+  "id": 108,
+  "question": "Wann spielt Christian Ehring in den Kammerspielen?",
+  "type": "Fakt",
+  "expected": "13.02.2027, 19:30 Uhr"
+ },
+ {
+  "id": 109,
+  "question": "Wann gibt es Bell Book & Candle im Ohnsorg-Theater?",
+  "type": "Fakt",
+  "expected": "31.05.2027, 19:30 Uhr, Großes Haus"
+ },
+ {
+  "id": 110,
+  "question": "Welche Führungen in der Staatsoper sind ausverkauft?",
+  "type": "Status+Art+Haus",
+  "expected": "Zwei: Führung durch die Staatsoper (01.12.2026, 13:30, Treffpunkt Bühneneingang) und Führung durch die Werkstätten (02.12.2026, 10:00, Werkstätten Rothenburgsort)"
+ },
+ {
+  "id": 111,
+  "question": "Was läuft an Silvester in der Staatsoper?",
+  "type": "Datum+Haus",
+  "expected": "Silvesterkonzert (31.12.2026, 11:00, Elbphilharmonie Großer Saal) und Il barbiere di Siviglia (19:00, Staatsoper Großes Haus)"
+ },
+ {
+  "id": 112,
+  "question": "Was läuft am Wochenende 5. und 6. Dezember 2026 in der Komödie Winterhuder Fährhaus?",
+  "type": "Zeitraum+Haus",
+  "expected": "Sechs Termine: Der Froschkönig - Küssen verboten (05.12. 14:00 und 17:00, 06.12. 12:00 und 15:30) und 2:22 - Eine Geistergeschichte (05.12. 20:30, 06.12. 19:00)"
+ },
+ {
+  "id": 113,
+  "question": "Welche Vorstellungen im Ernst Deutsch Theater sind ausverkauft?",
+  "type": "Status+Haus",
+  "expected": "Acht Termine: TIMMY – Die Hope stirbt zuletzt (07.12. und 23.12.2026), DIE OPTIMISTINNEN (16.01., 22.01., 23.01., 12.03. und 13.03.2027), Keine Aufstiegsgeschichte (24.03.2027)"
+ },
+ {
+  "id": 114,
+  "question": "Was läuft am 31.12.2026 in Hamburg?",
+  "type": "Alle Häuser, Liste",
+  "expected": "21 Termine in zehn Häusern: Thalia 4, je 2 bei Altonaer Theater, Ernst Deutsch, Kammerspiele, Kampnagel, Komödie, Ohnsorg, Schauspielhaus und Staatsoper, 1 im Allee Theater"
+ },
+ {
+  "id": 116,
+  "question": "Wie lange dauert Timm Thaler und wer führt Regie?",
+  "type": "Fakt",
+  "expected": "Dauer 1 Stunde 30 Minuten, Regie Katharina Birch"
+ },
+ {
+  "id": 117,
+  "question": "Wann spielt das Schauspielhaus Hamlet?",
+  "type": "Fakt+Haus",
+  "expected": "Ein Termin: Sonntag, 31.01.2027, 17:00 Uhr, SchauSpielHaus (Status laut Daten: keine Angabe)"
+ }
+]

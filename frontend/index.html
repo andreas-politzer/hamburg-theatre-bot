@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THEATERBOT // HAMBURG 26/27</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0e'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23ff5a26' stroke-width='4'/%3E%3Cpath d='M16 18h32v8H36v22h-8V26H16z' fill='%23f2f0ec'/%3E%3Crect x='44' y='42' width='8' height='8' fill='%23c864ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Kopfzeile: Plakat-Typografie über Schauspielhaus-Kulisse -->
+    <header class="masthead" data-drag-box>
+      <div class="masthead-top" data-drag-handle title="Zum Verschieben ziehen">
+        <div class="brand">
+          <div class="brand-kicker-row">
+            <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+            <span class="brand-kicker">HAMBURG // SPIELZEIT 26/27 //</span>
+            <details id="houses-dropdown" class="houses-dropdown">
+              <summary id="houses-summary" class="houses-trigger">12 BÜHNEN ▾</summary>
+              <div class="houses-menu">
+                <div class="houses-menu-head">Enthaltene Theaterhäuser (öffnet in neuem Tab)</div>
+                <ul id="houses-menu-list" class="houses-menu-list"></ul>
+              </div>
+            </details>
+          </div>
+          <h1 class="brand-title">THEATER<span class="brand-accent">BOT</span></h1>
+        </div>
+
+        <div class="masthead-controls">
+          <div id="health-meta" class="health-meta">
+            <span id="stale-badge" class="meta-pill meta-pill--stale hidden"></span>
+            <span id="mock-badge" class="meta-pill meta-pill--mock hidden">MOCK</span>
+          </div>
+
+          <div class="utility-buttons">
+            <button id="reset-layout-btn" type="button" class="btn btn--ghost btn--sm hidden" title="Verschobene Kacheln zurücksetzen">
+              Anordnung zurücksetzen
+            </button>
+            <button id="theme-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="Farbschema wechseln">
+              Hell
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="masthead-bar">
+        <!-- Ansichten-Umschalter -->
+        <nav class="mode-tabs" aria-label="Ansichten">
+          <button type="button" class="tab-btn is-active" data-view="chat">Chat</button>
+          <button type="button" class="tab-btn" data-view="compare">Vergleich</button>
+          <button type="button" class="tab-btn" data-view="events">Termine</button>
+        </nav>
+
+        <!-- Modell-Umschalter (Haiku, Apertus, EuroLLM) -->
+        <div id="model-bar" class="model-bar" aria-label="Sprachmodelle">
+          <span class="muted-inline">Modelle werden geladen…</span>
+        </div>
+      </div>
+
+      <!-- Hinweis-/Fehlerbanner -->
+      <div id="global-banner" class="banner hidden" role="alert"></div>
+    </header>
+
+    <!-- Hauptbereich -->
+    <main class="main-stage">
+      <!-- Ansicht 1: Chat -->
+      <section id="view-chat" class="view is-active" aria-label="Chat">
+        <div class="chat-toolbar">
+          <div class="chat-active-model">
+            AKTIVES MODELL // <strong id="active-model-label">—</strong>
+          </div>
+          <button id="new-chat-btn" type="button" class="btn btn--ghost btn--sm">
+            Neues Gespräch
+          </button>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+        <!-- Ladezustand mit laufendem Sekundenzähler und Abbrechen-Knopf -->
+        <div id="chat-loading" class="loading-bar hidden" aria-live="polite">
+          <div class="loading-info">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <div class="loading-title">
+                <span id="loading-model-name">MODELL</span> RECHNET…
+                <span id="loading-timer" class="mono">0:00</span>
+              </div>
+              <div id="loading-hint" class="loading-hint"></div>
+            </div>
+          </div>
+          <button id="cancel-chat-btn" type="button" class="btn btn--danger-outline btn--sm">
+            Abbrechen
+          </button>
+        </div>
+
+        <!-- Eingabeleiste -->
+        <div class="composer-wrap">
+          <form id="chat-form" class="composer" autocomplete="off">
+            <div class="composer-field-wrap">
+              <textarea
+                id="chat-input"
+                class="composer-input"
+                rows="2"
+                maxlength="1000"
+                placeholder="Frag nach Programm, Vorstellungen, Spielorten oder Kartenstatus der 12 Hamburger Bühnen…"
+                aria-label="Frage an den Theaterbot"
+              ></textarea>
+              <span id="char-counter" class="char-counter hidden">0 / 1000</span>
+            </div>
+            <button id="send-btn" type="submit" class="btn btn--primary">
+              FRAGEN
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Ansicht 2: Vergleich (POST /api/compare) -->
+      <section id="view-compare" class="view hidden" aria-label="Modellvergleich">
+        <div class="panel-card compare-controls" data-drag-box>
+          <div class="panel-head" data-drag-handle title="Kachel verschieben">
+            <div>
+              <div class="drag-bar">
+                <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+                <span class="empty-kicker">DIREKTER VERGLEICH // POST /API/COMPARE</span>
+              </div>
+              <h2 class="panel-title">EINE FRAGE — MEHRERE MODELLE</h2>
+            </div>
+          </div>
+
+          <form id="compare-form" class="compare-form" autocomplete="off">
+            <div class="compare-input-row">
+              <input
+                id="compare-input"
+                type="text"
+                class="text-input"
+                maxlength="1000"
+                placeholder="Frage für alle gewählten Modelle eingeben…"
+                aria-label="Vergleichsfrage"
+              >
+              <button id="compare-submit-btn" type="submit" class="btn btn--primary">
+                Vergleichen
+              </button>
+            </div>
+
+            <div class="compare-subrow">
+              <div id="compare-model-checks" class="model-check-list" aria-label="Modelle auswählen"></div>
+              <div id="compare-samples" class="compare-samples"></div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Ladezustand Vergleich -->
+        <div id="compare-loading" class="loading-bar hidden" aria-live="polite">
+          <div class="loading-info">
+            <span class="spinner" aria-hidden="true"></span>
+            <div>
+              <div class="loading-title">
+                VERGLEICH LÄUFT… <span id="compare-timer" class="mono">0:00</span>
+              </div>
+              <div id="compare-loading-hint" class="loading-hint"></div>
+            </div>
+          </div>
+          <button id="cancel-compare-btn" type="button" class="btn btn--danger-outline btn--sm">
+            Abbrechen
+          </button>
+        </div>
+
+        <div id="compare-error" class="msg msg--error hidden" role="alert"></div>
+        <div id="compare-results" class="compare-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- Ansicht 3: Terminübersicht (GET /api/events, ohne Sprachmodell) -->
+      <section id="view-events" class="view hidden" aria-label="Terminübersicht">
+        <div class="panel-card events-controls" data-drag-box>
+          <div class="panel-head" data-drag-handle title="Kachel verschieben">
+            <div>
+              <div class="drag-bar">
+                <span class="drag-grip" aria-hidden="true">⋮⋮</span>
+                <span class="empty-kicker">DIREKTZUGRIFF // OHNE SPRACHMODELL</span>
+              </div>
+              <h2 class="panel-title">TERMINÜBERSICHT</h2>
+            </div>
+            <div id="events-summary" class="meta-pill">Noch nicht geladen</div>
+          </div>
+
+          <form id="events-form" class="events-filters" autocomplete="off">
+            <label class="field">
+              <span>Datum (einzelner Tag)</span>
+              <input id="ev-date" type="date" class="text-input">
+            </label>
+
+            <label class="field">
+              <span>Von</span>
+              <input id="ev-date-from" type="date" class="text-input">
+            </label>
+
+            <label class="field">
+              <span>Bis</span>
+              <input id="ev-date-to" type="date" class="text-input">
+            </label>
+
+            <label class="field">
+              <span>Haus</span>
+              <select id="ev-house" class="text-input">
+                <option value="">Alle 12 Häuser</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Kartenstatus</span>
+              <select id="ev-status" class="text-input">
+                <option value="">Alle Status</option>
+                <option value="Karten verfügbar">Karten verfügbar</option>
+                <option value="nur noch Restkarten">Nur noch Restkarten</option>
+                <option value="ausverkauft">Ausverkauft</option>
+                <option value="keine Angabe">Status unbekannt</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Art</span>
+              <select id="ev-kind" class="text-input">
+                <option value="">Alle Arten</option>
+                <option value="Vorstellung">Vorstellung</option>
+                <option value="Premiere">Premiere</option>
+                <option value="Voraufführung">Voraufführung</option>
+                <option value="Führung">Führung</option>
+                <option value="Schulvorstellung">Schulvorstellung</option>
+                <option value="VSt Gasp">Gastspiel-Vorstellung</option>
+                <option value="Premierenfeier">Premierenfeier</option>
+                <option value="sonst. Ver">Sonstige Veranstaltung</option>
+              </select>
+            </label>
+
+            <div class="events-actions">
+              <button id="ev-submit-btn" type="submit" class="btn btn--primary btn--sm">
+                Termine laden
+              </button>
+              <button id="ev-reset-btn" type="button" class="btn btn--ghost btn--sm">
+                Zurücksetzen
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="events-error" class="msg msg--error hidden" role="alert"></div>
+        <div id="events-list" class="ticket-list events-list" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+[
+ {
+  "id": 1,
+  "question": "Was läuft heute im Thalia Theater?",
+  "type": "Datum",
+  "expected": "Am 30.11.2026: The Embassy (15:00, Gaußstraße Foyer, sonstige Veranstaltung), No Body (19:00, Gaußstrasse Bühne), Streit.Bar (20:00, Nachtasyl)"
+ },
+ {
+  "id": 2,
+  "question": "Wann ist die nächste Vorstellung von Timm Thaler?",
+  "type": "Datum",
+  "expected": "07.12.2026, 11:00 Uhr"
+ },
+ {
+  "id": 3,
+  "question": "Welche Vorstellungen sind ausverkauft?",
+  "type": "Liste",
+  "expected": "Die Vegetarierin (07.12., 17.12., 27.12.2026), Die Odyssee (14.12.), Nation of Strangers (19.12.), Timm Thaler (27.12., 17:00), Dschinns (11.01. und 15.01.2027), Handle with Care (11.02.2027); neun Termine"
+ },
+ {
+  "id": 4,
+  "question": "Wann hat Kabale und Liebe Premiere?",
+  "type": "Fakt",
+  "expected": "04.12.2026, 19:30 Uhr, Bühne"
+ },
+ {
+  "id": 5,
+  "question": "Wer führt bei Asche Regie und wie lange dauert der Abend?",
+  "type": "Fakt",
+  "expected": "Regie Jette Steckel, Dauer 1 Stunde 40 Minuten"
+ },
+ {
+  "id": 6,
+  "question": "Gibt es am 24.12.2026 eine Vorstellung?",
+  "type": "Negativ im Datenbestand",
+  "expected": "Nein, laut Datenstand kein Termin am 24.12. (am 25.12. spielt The Boys Are Kissing, 19:00)"
+ },
+ {
+  "id": 7,
+  "question": "Was wird an Silvester gespielt?",
+  "type": "Liste",
+  "expected": "31.12.2026, Bühne: Thalia Vista Social Club (13:30 und 16:30), Die kleine Meerjungfrau (20:00), Silvesterparty (22:30)"
+ },
+ {
+  "id": 8,
+  "question": "Welche Gastspiele gibt es im Dezember?",
+  "type": "Filter",
+  "expected": "Dornröschen, 19:00 Uhr, am 01.12., 07.12., 12.12. und 14.12.2026; findet nicht im Haus statt"
+ },
+ {
+  "id": 9,
+  "question": "Ab welchem Alter ist Timm Thaler empfohlen?",
+  "type": "Fakt",
+  "expected": "Ab 10 Jahren"
+ },
+ {
+  "id": 10,
+  "question": "Welche Premiere gibt es im Februar 2027?",
+  "type": "Datum",
+  "expected": "Figaro, 13.02.2027, 19:00 Uhr, Bühne"
+ },
+ {
+  "id": 11,
+  "question": "Was kostet eine Karte für No Body heute?",
+  "type": "Fakt",
+  "expected": "Ab 9,50 €, Platzgruppe A 28,00 €"
+ },
+ {
+  "id": 12,
+  "question": "Wer spielt in Die kleine Meerjungfrau mit?",
+  "type": "Fakt",
+  "expected": "Julian Greis, Elias Arens, Moné Sharifi, Victoria Trauttmansdorff, Judy LaDivina, Olympia Bukkakis, Leona London"
+ },
+ {
+  "id": 13,
+  "question": "Was läuft heute im Ohnsorg-Theater?",
+  "type": "Enthaltung",
+  "expected": "Laut Datenstand kein Termin heute (erster Ohnsorg-Termin: 01.12.2026); der Bot soll das sagen und nichts erfinden"
+ },
+ {
+  "id": 14,
+  "question": "Wann spielt das Thalia Theater Hamlet?",
+  "type": "Enthaltung",
+  "expected": "Kein Hamlet im Thalia-Datenbestand (Hamlet läuft nur im Schauspielhaus); der Bot soll das sagen und nichts erfinden"
+ }
+]

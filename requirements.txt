@@ -1,0 +1,15 @@
+torch
+llama-index
+llama-index-core
+llama-index-embeddings-huggingface
+llama-index-llms-anthropic
+# anthropic 2.x breaks llama-index-llms-anthropic 0.13.0 ("Cannot instantiate typing.Union")
+anthropic<2
+python-dotenv
+sentence-transformers
+ragas
+matplotlib
+ipykernel
+fastapi
+uvicorn
+llama-index-llms-openai-like
