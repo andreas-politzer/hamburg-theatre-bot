@@ -36,6 +36,16 @@ const state = {
       note: null,
       error: null,
     },
+    {
+      id: "ministral",
+      label: "Ministral 3 8B",
+      kind: "local",
+      status: "offline",
+      open_weights: true,
+      detail: "Ministral-3-8B-Instruct-2512 (Q4_K_M)",
+      note: "Französisches, offen gewichtetes Modell (Mistral AI)",
+      error: null,
+    },
   ],
 };
 

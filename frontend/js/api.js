@@ -12,7 +12,7 @@ import {
   mockGetEvents,
   mockGetHealth,
   mockGetModels,
-} from "./mock.js";
+} from "./mock.js?v=20261203";
 
 const DEFAULT_TIMEOUT_MS = 300_000; // 300 Sekunden laut Vertrag Abschnitt 6
 

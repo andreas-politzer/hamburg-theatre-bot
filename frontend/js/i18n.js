@@ -29,13 +29,17 @@ const TRANSLATIONS = {
     modelFailedBanner: (label) => `${label} konnte nicht gestartet werden.`,
     activeModelPrefix: "AKTIVES MODELL //",
     newChat: "Neues Gespräch",
+    newChatConfirm: "Wirklich leeren?",
     modelWorking: "RECHNET…",
     cancel: "Abbrechen",
     slowHint: "Das dauert etwas länger, das Modell arbeitet noch.",
     chatPlaceholder:
       "Frag nach Programm, Vorstellungen, Spielorten oder Kartenstatus der 12 Hamburger Bühnen…",
     chatLockedPlaceholder: "Lokales Modell wird gerade geladen — Chat ist kurz gesperrt…",
-    sendBtn: "FRAGEN",
+    sendBtn: "Absenden",
+    micTitle: "Frage einsprechen",
+    micListening: "Hört zu… (klicken zum Stoppen)",
+    micError: "Spracheingabe konnte nicht gestartet werden (Mikrofon-Freigabe prüfen).",
     aborted: "Anfrage wurde abgebrochen.",
     unexpectedError: "Unerwarteter Fehler bei der Anfrage.",
     // Vergleich
@@ -113,7 +117,7 @@ const TRANSLATIONS = {
       },
       {
         heading: "Wie die Antworten entstehen",
-        body: "Der Bot kombiniert eine deterministische Python-Schicht (Filter nach Datum, Haus, Uhrzeit und Zählungen direkt auf den Daten) mit Sprachmodellen (Claude Haiku in der Cloud sowie Apertus 8B von ETH Zürich/EPFL und EuroLLM 9B lokal über llama.cpp). Unter jeder Antwort siehst du, ob sie direkt aus den Daten oder vom Modell formuliert wurde.",
+        body: "Der Bot kombiniert eine deterministische Python-Schicht (Filter nach Datum, Haus, Uhrzeit und Zählungen direkt auf den Daten) mit Sprachmodellen (Claude Haiku in der Cloud sowie Apertus 8B von ETH Zürich/EPFL, EuroLLM 9B und Ministral 3 8B lokal über llama.cpp). Unter jeder Antwort siehst du, ob sie direkt aus den Daten oder vom Modell formuliert wurde.",
       },
       {
         heading: "Ehrliche Grenzen heute",
@@ -151,13 +155,17 @@ const TRANSLATIONS = {
     modelFailedBanner: (label) => `Failed to start ${label}.`,
     activeModelPrefix: "ACTIVE MODEL //",
     newChat: "New chat",
+    newChatConfirm: "Clear chat?",
     modelWorking: "WORKING…",
     cancel: "Cancel",
     slowHint: "Taking a little longer — the model is still working.",
     chatPlaceholder:
       "Ask about schedules, venues, or tickets… (Tip: queries currently work best in German — English query support coming later)",
     chatLockedPlaceholder: "Local model is loading — chat temporarily paused…",
-    sendBtn: "ASK",
+    sendBtn: "Send",
+    micTitle: "Dictate question",
+    micListening: "Listening… (click to stop)",
+    micError: "Could not start voice input (please check microphone permission).",
     aborted: "Request cancelled.",
     unexpectedError: "Unexpected error during request.",
     // Compare
@@ -235,7 +243,7 @@ const TRANSLATIONS = {
       },
       {
         heading: "How answers are built",
-        body: "The bot combines deterministic Python rules (filtering by date, theatre, time, and counts directly on the data) with language models (Claude Haiku in the cloud vs. Apertus 8B from ETH Zürich/EPFL and EuroLLM 9B running locally via llama.cpp). Each answer clearly shows whether it came directly from the data or from the model.",
+        body: "The bot combines deterministic Python rules (filtering by date, theatre, time, and counts directly on the data) with language models (Claude Haiku in the cloud vs. Apertus 8B from ETH Zürich/EPFL, EuroLLM 9B, and Ministral 3 8B running locally via llama.cpp). Each answer clearly shows whether it came directly from the data or from the model.",
       },
       {
         heading: "Honest limitations today",

@@ -6,8 +6,8 @@
  * - Fundstellen-Karten (Eintrittskarten-Abrisse) & eingeklappte Auswahl-Hinweise
  */
 
-import { getLang, t } from "./i18n.js";
-import { escapeHtml, renderSafeMarkdown } from "./markdown.js";
+import { getLang, t } from "./i18n.js?v=20261203d";
+import { escapeHtml, renderSafeMarkdown } from "./markdown.js?v=20261203";
 
 export function formatDateDe(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";

@@ -132,11 +132,11 @@ html, body {
 }
 
 /* ==========================================================================
-   Layout-Rahmen (schlanker, damit links/rechts/oben die Bühne sichtbar bleibt)
+   Layout-Rahmen (genug Breite für 4 Modelle in einer Reihe, trotzdem responsiv)
    ========================================================================== */
 
 .app-shell {
-  max-width: 920px;
+  max-width: 1120px;
   margin: 0 auto;
   min-height: 100vh;
   display: flex;
@@ -392,19 +392,20 @@ html, body {
 .model-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .model-chip {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   background: var(--glass-subtle);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  font-size: 0.82rem;
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  white-space: nowrap;
   transition: border-color 0.14s, background 0.14s;
 }
 
@@ -1161,8 +1162,26 @@ html, body {
 .composer {
   padding: 10px 12px;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px;
+}
+
+.composer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.composer-grip {
+  padding: 6px 4px;
+  font-size: 1rem;
+}
+
+.btn--confirm-danger {
+  border-color: var(--danger) !important;
+  background: var(--danger-soft) !important;
+  color: var(--danger) !important;
 }
 
 .composer-footer {
@@ -1227,9 +1246,9 @@ html, body {
 .composer-input {
   width: 100%;
   resize: vertical;
-  min-height: 46px;
+  min-height: 48px;
   max-height: 150px;
-  padding: 9px 12px;
+  padding: 10px 88px 10px 12px;
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-sm);
   background: var(--glass-subtle);
@@ -1239,19 +1258,68 @@ html, body {
   line-height: 1.45;
 }
 
-.composer-input::placeholder {
+.composer-inline-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.14s, color 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.icon-btn--send {
+  background: var(--neon);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(210, 122, 255, 0.35);
+}
+
+.icon-btn--send:hover:not(:disabled) {
+  background: var(--accent);
+  box-shadow: 0 2px 12px rgba(255, 90, 38, 0.45);
+}
+
+.icon-btn--send:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.icon-btn--mic {
+  background: var(--glass-subtle);
+  border-color: var(--glass-border);
   color: var(--ink-muted);
 }
 
-.composer-input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
+.icon-btn--mic:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: var(--glass-hover);
+}
+
+.icon-btn--mic.is-listening {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+  animation: pulse 1s ease-in-out infinite;
 }
 
 .char-counter {
   position: absolute;
-  right: 8px;
-  bottom: 6px;
+  right: 92px;
+  bottom: 10px;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--ink-muted);

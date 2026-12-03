@@ -13,7 +13,7 @@ import {
   isFrontendMockActive,
   sendChat,
   setFrontendMockActive,
-} from "./api.js";
+} from "./api.js?v=20261203";
 import {
   buildAssistantMessageElement,
   buildCompareColumnElement,
@@ -21,10 +21,10 @@ import {
   formatElapsed,
   formatHouseName,
   renderTicketCard,
-} from "./components.js";
-import { initDraggable, resetAllDragged } from "./drag.js";
-import { getLang, initLang, setLang, t } from "./i18n.js";
-import { escapeHtml } from "./markdown.js";
+} from "./components.js?v=20261203";
+import { initDraggable, resetAllDragged } from "./drag.js?v=20261203";
+import { getLang, initLang, setLang, t } from "./i18n.js?v=20261203d";
+import { escapeHtml } from "./markdown.js?v=20261203";
 
 const SAMPLE_QUESTIONS = [
   "Was läuft heute im Thalia Theater?",
@@ -67,6 +67,8 @@ const appState = {
   pollTimer: null,
   pollStartedAt: null,
   activatingModelId: null,
+  newChatArmed: false,
+  newChatArmTimer: null,
 };
 
 // DOM-Referenzen
@@ -93,7 +95,6 @@ const els = {
     events: document.getElementById("view-events"),
   },
   // Chat
-  activeModelLabel: document.getElementById("active-model-label"),
   newChatBtn: document.getElementById("new-chat-btn"),
   chatMessages: document.getElementById("chat-messages"),
   chatLoading: document.getElementById("chat-loading"),
@@ -104,6 +105,7 @@ const els = {
   chatForm: document.getElementById("chat-form"),
   chatInput: document.getElementById("chat-input"),
   charCounter: document.getElementById("char-counter"),
+  micBtn: document.getElementById("mic-btn"),
   sendBtn: document.getElementById("send-btn"),
   // Vergleich
   compareForm: document.getElementById("compare-form"),
@@ -187,6 +189,12 @@ function applyLanguageUi() {
   els.themeToggle.textContent = currentTheme === "dark" ? t("themeToLight") : t("themeToDark");
 
   els.compareInput.placeholder = t("comparePlaceholder");
+  els.sendBtn.title = t("sendBtn");
+  els.sendBtn.setAttribute("aria-label", t("sendBtn"));
+  if (els.micBtn && !els.micBtn.classList.contains("is-listening")) {
+    els.micBtn.title = t("micTitle");
+    els.micBtn.setAttribute("aria-label", t("micTitle"));
+  }
 
   const houseCount = appState.health?.houses?.length || 12;
   els.housesSummary.textContent = `${houseCount} ${t("housesWord")} ▾`;
@@ -332,13 +340,6 @@ function getModelById(id) {
 function updateActiveModelLabel() {
   const m = getModelById(appState.activeModelId);
   const anyLoading = appState.models.some((item) => item.status === "loading");
-
-  if (!m) {
-    els.activeModelLabel.textContent = "—";
-  } else {
-    const suffix = m.status === "ready" ? "" : ` (${m.status === "loading" ? t("statusLoading") : t("statusOffline")})`;
-    els.activeModelLabel.textContent = `${m.label}${suffix}`;
-  }
 
   // Chat sperren, solange das gewählte Modell lädt (oder gerade ein lokaler Modellwechsel läuft)
   const lockChat = appState.busy || anyLoading || (m && m.status !== "ready");
@@ -561,12 +562,14 @@ function appendUserBubble(text) {
   el.className = "msg msg--user";
   el.textContent = text;
   els.chatMessages.appendChild(el);
+  els.newChatBtn.disabled = false;
   el.scrollIntoView({ behavior: "smooth", block: "end" });
 }
 
 function appendErrorBubble(message, modelId = null) {
   const el = document.createElement("div");
   el.className = "msg msg--error";
+  els.newChatBtn.disabled = false;
 
   const text = document.createElement("div");
   text.textContent = message;
@@ -668,15 +671,37 @@ async function submitChatMessage(rawText) {
   }
 }
 
+function disarmNewChat() {
+  appState.newChatArmed = false;
+  clearTimeout(appState.newChatArmTimer);
+  appState.newChatArmTimer = null;
+  els.newChatBtn.classList.remove("btn--confirm-danger");
+  els.newChatBtn.textContent = t("newChat");
+}
+
 async function handleNewChat() {
+  if (els.chatMessages.children.length === 0) return;
+
+  // Zwei-Klick-Schutz: 1. Klick fragt 4 Sekunden lang "Wirklich leeren?"
+  if (!appState.newChatArmed) {
+    appState.newChatArmed = true;
+    els.newChatBtn.classList.add("btn--confirm-danger");
+    els.newChatBtn.textContent = t("newChatConfirm");
+    clearTimeout(appState.newChatArmTimer);
+    appState.newChatArmTimer = setTimeout(disarmNewChat, 4000);
+    return;
+  }
+
+  disarmNewChat();
+
   if (appState.busy && appState.chatAbortController) {
     appState.chatAbortController.abort();
   }
 
   const oldSessionId = appState.sessionId;
   appState.sessionId = null;
-
   els.chatMessages.innerHTML = "";
+  els.newChatBtn.disabled = true;
 
   if (oldSessionId) {
     try {
@@ -691,6 +716,82 @@ function updateCharCounter() {
   const len = els.chatInput.value.length;
   els.charCounter.textContent = `${len} / 1000`;
   els.charCounter.classList.toggle("hidden", len < 700);
+}
+
+// ============================================================================
+// Spracheingabe (Browser Web Speech API — Speech-to-Text, ohne Backend)
+// ============================================================================
+
+function initSpeechInput() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition || !els.micBtn) return;
+
+  els.micBtn.classList.remove("hidden");
+  let recognition = null;
+  let listening = false;
+  let baseText = "";
+
+  const stopListening = () => {
+    listening = false;
+    els.micBtn.classList.remove("is-listening");
+    els.micBtn.title = t("micTitle");
+    els.micBtn.setAttribute("aria-label", t("micTitle"));
+    if (recognition) {
+      try {
+        recognition.stop();
+      } catch {
+        // ignorieren
+      }
+      recognition = null;
+    }
+  };
+
+  els.micBtn.addEventListener("click", () => {
+    if (listening) {
+      stopListening();
+      return;
+    }
+    if (els.chatInput.disabled) return;
+
+    try {
+      recognition = new SpeechRecognition();
+      recognition.lang = getLang() === "en" ? "en-US" : "de-DE";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      baseText = els.chatInput.value.trim();
+      listening = true;
+      els.micBtn.classList.add("is-listening");
+      els.micBtn.title = t("micListening");
+      els.micBtn.setAttribute("aria-label", t("micListening"));
+
+      recognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript;
+        }
+        const combined = baseText ? `${baseText} ${transcript.trim()}` : transcript.trim();
+        els.chatInput.value = combined.slice(0, 1000);
+        updateCharCounter();
+      };
+
+      recognition.onerror = () => {
+        stopListening();
+        showBanner("warn", t("micError"));
+      };
+
+      recognition.onend = () => {
+        stopListening();
+        els.chatInput.focus();
+      };
+
+      recognition.start();
+    } catch {
+      stopListening();
+      showBanner("warn", t("micError"));
+    }
+  });
 }
 
 // ============================================================================
@@ -937,6 +1038,7 @@ function bindEvents() {
   });
 
   els.newChatBtn.addEventListener("click", handleNewChat);
+  initSpeechInput();
 
   // Vergleich
   els.compareForm.addEventListener("submit", handleCompareSubmit);
