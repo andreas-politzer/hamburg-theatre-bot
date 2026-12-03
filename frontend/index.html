@@ -15,11 +15,11 @@
         <div class="brand">
           <div class="brand-kicker-row">
             <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-            <span class="brand-kicker">HAMBURG // SPIELZEIT 26/27 //</span>
+            <span class="brand-kicker" data-i18n="brandKicker">HAMBURG // SPIELZEIT 26/27 //</span>
             <details id="houses-dropdown" class="houses-dropdown">
               <summary id="houses-summary" class="houses-trigger">12 BÜHNEN ▾</summary>
               <div class="houses-menu">
-                <div class="houses-menu-head">Enthaltene Theaterhäuser (öffnet in neuem Tab)</div>
+                <div class="houses-menu-head" data-i18n="housesMenuHead">Enthaltene Theaterhäuser (öffnet in neuem Tab)</div>
                 <ul id="houses-menu-list" class="houses-menu-list"></ul>
               </div>
             </details>
@@ -34,8 +34,14 @@
           </div>
 
           <div class="utility-buttons">
-            <button id="reset-layout-btn" type="button" class="btn btn--ghost btn--sm hidden" title="Verschobene Kacheln zurücksetzen">
+            <button id="reset-layout-btn" type="button" class="btn btn--ghost btn--sm hidden" data-i18n="resetLayout">
               Anordnung zurücksetzen
+            </button>
+            <button id="lang-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="Sprache wechseln / Switch language">
+              EN
+            </button>
+            <button id="info-btn" type="button" class="btn btn--ghost btn--sm" data-i18n="infoBtn">
+              Info
             </button>
             <button id="theme-toggle" type="button" class="btn btn--ghost btn--sm" aria-label="Farbschema wechseln">
               Hell
@@ -47,9 +53,9 @@
       <div class="masthead-bar">
         <!-- Ansichten-Umschalter -->
         <nav class="mode-tabs" aria-label="Ansichten">
-          <button type="button" class="tab-btn is-active" data-view="chat">Chat</button>
-          <button type="button" class="tab-btn" data-view="compare">Vergleich</button>
-          <button type="button" class="tab-btn" data-view="events">Termine</button>
+          <button type="button" class="tab-btn is-active" data-view="chat" data-i18n="tabChat">Chat</button>
+          <button type="button" class="tab-btn" data-view="compare" data-i18n="tabCompare">Vergleich</button>
+          <button type="button" class="tab-btn" data-view="events" data-i18n="tabEvents">Termine</button>
         </nav>
 
         <!-- Modell-Umschalter (Haiku, Apertus, EuroLLM) -->
@@ -68,9 +74,9 @@
       <section id="view-chat" class="view is-active" aria-label="Chat">
         <div class="chat-toolbar">
           <div class="chat-active-model">
-            AKTIVES MODELL // <strong id="active-model-label">—</strong>
+            <span data-i18n="activeModelPrefix">AKTIVES MODELL //</span> <strong id="active-model-label">—</strong>
           </div>
-          <button id="new-chat-btn" type="button" class="btn btn--ghost btn--sm">
+          <button id="new-chat-btn" type="button" class="btn btn--ghost btn--sm" data-i18n="newChat">
             Neues Gespräch
           </button>
         </div>
@@ -83,13 +89,13 @@
             <span class="spinner" aria-hidden="true"></span>
             <div>
               <div class="loading-title">
-                <span id="loading-model-name">MODELL</span> RECHNET…
+                <span id="loading-model-name">MODELL</span> <span data-i18n="modelWorking">RECHNET…</span>
                 <span id="loading-timer" class="mono">0:00</span>
               </div>
               <div id="loading-hint" class="loading-hint"></div>
             </div>
           </div>
-          <button id="cancel-chat-btn" type="button" class="btn btn--danger-outline btn--sm">
+          <button id="cancel-chat-btn" type="button" class="btn btn--danger-outline btn--sm" data-i18n="cancel">
             Abbrechen
           </button>
         </div>
@@ -108,7 +114,7 @@
               ></textarea>
               <span id="char-counter" class="char-counter hidden">0 / 1000</span>
             </div>
-            <button id="send-btn" type="submit" class="btn btn--primary">
+            <button id="send-btn" type="submit" class="btn btn--primary" data-i18n="sendBtn">
               FRAGEN
             </button>
           </form>
@@ -122,9 +128,9 @@
             <div>
               <div class="drag-bar">
                 <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-                <span class="empty-kicker">DIREKTER VERGLEICH // POST /API/COMPARE</span>
+                <span class="empty-kicker" data-i18n="compareKicker">DIREKTER VERGLEICH // POST /API/COMPARE</span>
               </div>
-              <h2 class="panel-title">EINE FRAGE — MEHRERE MODELLE</h2>
+              <h2 class="panel-title" data-i18n="compareTitle">EINE FRAGE — MEHRERE MODELLE</h2>
             </div>
           </div>
 
@@ -138,7 +144,7 @@
                 placeholder="Frage für alle gewählten Modelle eingeben…"
                 aria-label="Vergleichsfrage"
               >
-              <button id="compare-submit-btn" type="submit" class="btn btn--primary">
+              <button id="compare-submit-btn" type="submit" class="btn btn--primary" data-i18n="compareBtn">
                 Vergleichen
               </button>
             </div>
@@ -156,12 +162,12 @@
             <span class="spinner" aria-hidden="true"></span>
             <div>
               <div class="loading-title">
-                VERGLEICH LÄUFT… <span id="compare-timer" class="mono">0:00</span>
+                <span data-i18n="compareRunning">VERGLEICH LÄUFT…</span> <span id="compare-timer" class="mono">0:00</span>
               </div>
               <div id="compare-loading-hint" class="loading-hint"></div>
             </div>
           </div>
-          <button id="cancel-compare-btn" type="button" class="btn btn--danger-outline btn--sm">
+          <button id="cancel-compare-btn" type="button" class="btn btn--danger-outline btn--sm" data-i18n="cancel">
             Abbrechen
           </button>
         </div>
@@ -177,67 +183,67 @@
             <div>
               <div class="drag-bar">
                 <span class="drag-grip" aria-hidden="true">⋮⋮</span>
-                <span class="empty-kicker">DIREKTZUGRIFF // OHNE SPRACHMODELL</span>
+                <span class="empty-kicker" data-i18n="eventsKicker">DIREKTZUGRIFF // OHNE SPRACHMODELL</span>
               </div>
-              <h2 class="panel-title">TERMINÜBERSICHT</h2>
+              <h2 class="panel-title" data-i18n="eventsTitle">TERMINÜBERSICHT</h2>
             </div>
-            <div id="events-summary" class="meta-pill">Noch nicht geladen</div>
+            <div id="events-summary" class="meta-pill" data-i18n="eventsNotLoaded">Noch nicht geladen</div>
           </div>
 
           <form id="events-form" class="events-filters" autocomplete="off">
             <label class="field">
-              <span>Datum (einzelner Tag)</span>
+              <span data-i18n="fieldDate">Datum (einzelner Tag)</span>
               <input id="ev-date" type="date" class="text-input">
             </label>
 
             <label class="field">
-              <span>Von</span>
+              <span data-i18n="fieldFrom">Von</span>
               <input id="ev-date-from" type="date" class="text-input">
             </label>
 
             <label class="field">
-              <span>Bis</span>
+              <span data-i18n="fieldTo">Bis</span>
               <input id="ev-date-to" type="date" class="text-input">
             </label>
 
             <label class="field">
-              <span>Haus</span>
+              <span data-i18n="fieldHouse">Haus</span>
               <select id="ev-house" class="text-input">
                 <option value="">Alle 12 Häuser</option>
               </select>
             </label>
 
             <label class="field">
-              <span>Kartenstatus</span>
+              <span data-i18n="fieldStatus">Kartenstatus</span>
               <select id="ev-status" class="text-input">
-                <option value="">Alle Status</option>
-                <option value="Karten verfügbar">Karten verfügbar</option>
-                <option value="nur noch Restkarten">Nur noch Restkarten</option>
-                <option value="ausverkauft">Ausverkauft</option>
-                <option value="keine Angabe">Status unbekannt</option>
+                <option value="" data-i18n="fieldAllStatuses">Alle Status</option>
+                <option value="Karten verfügbar" data-i18n="ticketAvailable">Karten verfügbar</option>
+                <option value="nur noch Restkarten" data-i18n="ticketLow">Nur noch Restkarten</option>
+                <option value="ausverkauft" data-i18n="ticketSoldout">Ausverkauft</option>
+                <option value="keine Angabe" data-i18n="ticketUnknown">Status unbekannt</option>
               </select>
             </label>
 
             <label class="field">
-              <span>Art</span>
+              <span data-i18n="fieldKind">Art</span>
               <select id="ev-kind" class="text-input">
-                <option value="">Alle Arten</option>
+                <option value="" data-i18n="fieldAllKinds">Alle Arten</option>
                 <option value="Vorstellung">Vorstellung</option>
                 <option value="Premiere">Premiere</option>
                 <option value="Voraufführung">Voraufführung</option>
                 <option value="Führung">Führung</option>
                 <option value="Schulvorstellung">Schulvorstellung</option>
-                <option value="VSt Gasp">Gastspiel-Vorstellung</option>
+                <option value="VSt Gasp" data-i18n="kindGasp">Gastspiel-Vorstellung</option>
                 <option value="Premierenfeier">Premierenfeier</option>
-                <option value="sonst. Ver">Sonstige Veranstaltung</option>
+                <option value="sonst. Ver" data-i18n="kindSonst">Sonstige Veranstaltung</option>
               </select>
             </label>
 
             <div class="events-actions">
-              <button id="ev-submit-btn" type="submit" class="btn btn--primary btn--sm">
+              <button id="ev-submit-btn" type="submit" class="btn btn--primary btn--sm" data-i18n="eventsSubmit">
                 Termine laden
               </button>
-              <button id="ev-reset-btn" type="button" class="btn btn--ghost btn--sm">
+              <button id="ev-reset-btn" type="button" class="btn btn--ghost btn--sm" data-i18n="eventsReset">
                 Zurücksetzen
               </button>
             </div>
@@ -248,6 +254,33 @@
         <div id="events-list" class="ticket-list events-list" aria-live="polite"></div>
       </section>
     </main>
+  </div>
+
+  <!-- Info-Overlay (direkt an body, außerhalb aller Kachel-Stacking-Contexts) -->
+  <div id="info-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <p class="empty-kicker" data-i18n="infoKicker">ÜBER DAS PROJEKT</p>
+          <h2 id="info-modal-title" class="panel-title" data-i18n="infoTitle">HAMBURGER THEATERBOT</h2>
+        </div>
+        <button id="info-close-btn" type="button" class="btn btn--ghost btn--sm" aria-label="Schließen" data-i18n="infoClose">
+          Schließen
+        </button>
+      </div>
+      <div id="info-modal-body" class="modal-body"></div>
+      <div class="modal-footer">
+        <a
+          class="btn btn--primary btn--sm"
+          href="https://github.com/andreas-politzer/hamburg-theatre-bot"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="infoRepoLabel"
+        >
+          Code auf GitHub ansehen
+        </a>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/app.js"></script>

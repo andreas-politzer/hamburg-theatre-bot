@@ -6,6 +6,7 @@
  * - Fundstellen-Karten (Eintrittskarten-Abrisse) & eingeklappte Auswahl-Hinweise
  */
 
+import { getLang, t } from "./i18n.js";
 import { escapeHtml, renderSafeMarkdown } from "./markdown.js";
 
 export function formatDateDe(isoDate) {
@@ -35,9 +36,9 @@ export function formatEventKind(kind) {
   if (!kind || typeof kind !== "string") return "";
   switch (kind) {
     case "sonst. Ver":
-      return "Sonstige Veranstaltung";
+      return t("kindSonst");
     case "VSt Gasp":
-      return "Gastspiel-Vorstellung";
+      return t("kindGasp");
     default:
       return kind;
   }
@@ -46,14 +47,14 @@ export function formatEventKind(kind) {
 export function formatTicketStatus(status) {
   switch (status) {
     case "Karten verfügbar":
-      return { label: "Karten verfügbar", cls: "status-badge--available" };
+      return { label: t("ticketAvailable"), cls: "status-badge--available" };
     case "nur noch Restkarten":
-      return { label: "Nur noch Restkarten", cls: "status-badge--low" };
+      return { label: t("ticketLow"), cls: "status-badge--low" };
     case "ausverkauft":
-      return { label: "Ausverkauft", cls: "status-badge--soldout" };
+      return { label: t("ticketSoldout"), cls: "status-badge--soldout" };
     case "keine Angabe":
     default:
-      return { label: "Status unbekannt", cls: "status-badge--unknown" };
+      return { label: t("ticketUnknown"), cls: "status-badge--unknown" };
   }
 }
 
@@ -89,7 +90,7 @@ export function renderQuickSourceLinks(sources) {
   }
 
   if (links.length === 0) return "";
-  return `<div class="quick-sources"><span class="quick-sources-label">Quellen:</span> ${links.join("")}</div>`;
+  return `<div class="quick-sources"><span class="quick-sources-label">${escapeHtml(t("quickSourcesLabel"))}</span> ${links.join("")}</div>`;
 }
 
 function attachCollapsibleIfLong(bodyEl) {
@@ -101,11 +102,11 @@ function attachCollapsibleIfLong(bodyEl) {
     const toggleBtn = document.createElement("button");
     toggleBtn.type = "button";
     toggleBtn.className = "btn btn--ghost btn--sm md-expand-btn";
-    toggleBtn.textContent = "Vollständige Antwort anzeigen";
+    toggleBtn.textContent = t("expandAnswer");
     toggleBtn.addEventListener("click", () => {
       const expanded = bodyEl.classList.toggle("md-body--expanded");
       bodyEl.classList.toggle("md-body--clamped", !expanded);
-      toggleBtn.textContent = expanded ? "Weniger anzeigen" : "Vollständige Antwort anzeigen";
+      toggleBtn.textContent = expanded ? t("collapseAnswer") : t("expandAnswer");
     });
 
     bodyEl.insertAdjacentElement("afterend", toggleBtn);
@@ -118,20 +119,20 @@ export function renderFilterChips(filter) {
   const chips = [];
 
   if (filter.house) {
-    chips.push(`<span class="chip">Haus: ${escapeHtml(formatHouseName(filter.house))}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipHouse"))}: ${escapeHtml(formatHouseName(filter.house))}</span>`);
   }
 
   if (filter.date_from && filter.date_to) {
     if (filter.date_from === filter.date_to) {
-      chips.push(`<span class="chip">Datum: ${escapeHtml(formatDateDe(filter.date_from))}</span>`);
+      chips.push(`<span class="chip">${escapeHtml(t("chipDate"))}: ${escapeHtml(formatDateDe(filter.date_from))}</span>`);
     } else {
       const label = `${formatDateDe(filter.date_from)} – ${formatDateDe(filter.date_to)}`;
-      chips.push(`<span class="chip">Zeitraum: ${escapeHtml(label)}</span>`);
+      chips.push(`<span class="chip">${escapeHtml(t("chipRange"))}: ${escapeHtml(label)}</span>`);
     }
   } else if (filter.date_from) {
-    chips.push(`<span class="chip">Zeitraum: ab ${escapeHtml(formatDateDe(filter.date_from))}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipRange"))}: ${escapeHtml(t("chipFrom"))} ${escapeHtml(formatDateDe(filter.date_from))}</span>`);
   } else if (filter.date_to) {
-    chips.push(`<span class="chip">Zeitraum: bis ${escapeHtml(formatDateDe(filter.date_to))}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipRange"))}: ${escapeHtml(t("chipTo"))} ${escapeHtml(formatDateDe(filter.date_to))}</span>`);
   }
 
   if (filter.time_from && filter.time_to) {
@@ -139,30 +140,30 @@ export function renderFilterChips(filter) {
       filter.time_from === filter.time_to
         ? filter.time_from
         : `${filter.time_from} – ${filter.time_to}`;
-    chips.push(`<span class="chip">Uhrzeit: ${escapeHtml(tLabel)}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipTime"))}: ${escapeHtml(tLabel)}</span>`);
   } else if (filter.time_from) {
-    chips.push(`<span class="chip">Uhrzeit: ab ${escapeHtml(filter.time_from)}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipTime"))}: ${escapeHtml(t("chipFrom"))} ${escapeHtml(filter.time_from)}</span>`);
   } else if (filter.time_to) {
-    chips.push(`<span class="chip">Uhrzeit: bis ${escapeHtml(filter.time_to)}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipTime"))}: ${escapeHtml(t("chipTo"))} ${escapeHtml(filter.time_to)}</span>`);
   }
 
   if (filter.production) {
-    chips.push(`<span class="chip">Produktion: ${escapeHtml(filter.production)}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipProduction"))}: ${escapeHtml(filter.production)}</span>`);
   }
   if (filter.status) {
     const st = formatTicketStatus(filter.status);
-    chips.push(`<span class="chip">Status: ${escapeHtml(st.label)}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipStatus"))}: ${escapeHtml(st.label)}</span>`);
   }
   if (filter.kind) {
-    chips.push(`<span class="chip">Art: ${escapeHtml(formatEventKind(filter.kind))}</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipKind"))}: ${escapeHtml(formatEventKind(filter.kind))}</span>`);
   }
   if (filter.on_tour === true) {
-    chips.push(`<span class="chip">Gastspiel</span>`);
+    chips.push(`<span class="chip">${escapeHtml(t("chipTour"))}</span>`);
   }
   if (filter.answered_by === "python") {
-    chips.push(`<span class="chip chip--source">Antwort direkt aus den Daten</span>`);
+    chips.push(`<span class="chip chip--source">${escapeHtml(t("answeredPython"))}</span>`);
   } else if (filter.answered_by === "model") {
-    chips.push(`<span class="chip chip--source">Antwort vom Modell</span>`);
+    chips.push(`<span class="chip chip--source">${escapeHtml(t("answeredModel"))}</span>`);
   }
 
   if (chips.length === 0) return "";
@@ -173,7 +174,8 @@ export function renderTicketCard(item) {
   const isProd = item.kind === "produktion";
   const datePart = item.date ? formatDateDe(item.date) : "";
   const weekdayPart = item.weekday ? `${item.weekday}, ` : "";
-  const timePart = item.time ? `${item.time} Uhr` : "";
+  const timeUnit = t("timeUnit");
+  const timePart = item.time ? (timeUnit ? `${item.time} ${timeUnit}` : item.time) : "";
   const dateTime = [datePart ? `${weekdayPart}${datePart}` : "", timePart].filter(Boolean).join(" · ");
 
   const rawType =
@@ -187,23 +189,23 @@ export function renderTicketCard(item) {
   const displayHouse = formatHouseName(item.house);
 
   const statusInfo = item.status ? formatTicketStatus(item.status) : null;
-  const tourHtml = item.is_on_tour ? `<span class="tour-badge">Gastspiel</span>` : "";
+  const tourHtml = item.is_on_tour ? `<span class="tour-badge">${escapeHtml(t("chipTour"))}</span>` : "";
   const scoreHtml =
     typeof item.score === "number"
-      ? `<span class="mono" title="Ähnlichkeitswert">Score ${item.score.toFixed(2).replace(".", ",")}</span>`
+      ? `<span class="mono">Score ${item.score.toFixed(2).replace(".", getLang() === "de" ? "," : ".")}</span>`
       : "";
 
   const linkHtml = isSafeHttpUrl(item.url)
-    ? `<a class="ticket-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Link öffnen ↗</a>`
+    ? `<a class="ticket-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("openLink"))} ↗</a>`
     : "";
 
   return `
     <article class="ticket-card ${isProd ? "ticket-card--produktion" : ""}">
       <div class="ticket-top">
-        <span>${escapeHtml(dateTime || (isProd ? "Stückinfo" : "Ohne Datum"))}</span>
+        <span>${escapeHtml(dateTime || (isProd ? t("pieceInfo") : t("noDate")))}</span>
         <span>${escapeHtml(typeLabel)}</span>
       </div>
-      <h4 class="ticket-title">${escapeHtml(item.production || "Ohne Titel")}</h4>
+      <h4 class="ticket-title">${escapeHtml(item.production || t("untitled"))}</h4>
       ${displayHouse ? `<div class="ticket-house">${escapeHtml(displayHouse)}</div>` : ""}
       ${item.venue ? `<div class="ticket-venue">${escapeHtml(item.venue)}</div>` : ""}
       <div class="ticket-footer">
@@ -228,7 +230,7 @@ export function renderSourcesSection(sources) {
 
   return `
     <details class="sources-details">
-      <summary>Fundstellen (${cards.length})</summary>
+      <summary>${escapeHtml(t("sourcesHeading", cards.length))}</summary>
       <div class="ticket-list">
         ${cards.map(renderTicketCard).join("")}
       </div>
@@ -252,8 +254,8 @@ export function buildAssistantMessageElement(response, modelLabel) {
     <div class="md-body">${renderSafeMarkdown(response.answer || "")}</div>
     <div class="answer-meta">
       <div class="answer-stats">
-        <span>Dauer: ${escapeHtml(formatSecondsDe(response.seconds))}</span>
-        <span>Modell: ${escapeHtml(modelLabel || response.model || "—")}</span>
+        <span>${escapeHtml(t("durationLabel"))}: ${escapeHtml(formatSecondsDe(response.seconds))}</span>
+        <span>${escapeHtml(t("modelLabel"))}: ${escapeHtml(modelLabel || response.model || "—")}</span>
       </div>
       ${summaryHtml}
       ${filterHtml}
@@ -274,11 +276,11 @@ export function buildCompareColumnElement(entry, modelObj, onActivateModel = nul
 
   if (!entry.ok) {
     col.className = "compare-card compare-card--error";
-    const errMsg = entry.error?.message || "Modell hat nicht geantwortet.";
+    const errMsg = entry.error?.message || t("compareNoAnswer");
     col.innerHTML = `
       <div class="compare-card-head">
         <h3 class="compare-card-title">${escapeHtml(label)}</h3>
-        <span class="mono muted-inline">Fehler</span>
+        <span class="mono muted-inline">${escapeHtml(t("compareErrTitle"))}</span>
       </div>
       <div class="compare-error-box">${escapeHtml(errMsg)}</div>
     `;
@@ -293,7 +295,7 @@ export function buildCompareColumnElement(entry, modelObj, onActivateModel = nul
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn--ghost btn--sm";
-      btn.textContent = `${label} jetzt aktivieren`;
+      btn.textContent = t("activateNow", label);
       btn.addEventListener("click", () => onActivateModel(modelObj.id));
       col.appendChild(btn);
     }

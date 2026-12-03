@@ -23,6 +23,7 @@ import {
   renderTicketCard,
 } from "./components.js";
 import { initDraggable, resetAllDragged } from "./drag.js";
+import { getLang, initLang, setLang, t } from "./i18n.js";
 import { escapeHtml } from "./markdown.js";
 
 const SAMPLE_QUESTIONS = [
@@ -77,6 +78,11 @@ const els = {
   staleBadge: document.getElementById("stale-badge"),
   mockBadge: document.getElementById("mock-badge"),
   resetLayoutBtn: document.getElementById("reset-layout-btn"),
+  langToggle: document.getElementById("lang-toggle"),
+  infoBtn: document.getElementById("info-btn"),
+  infoModal: document.getElementById("info-modal"),
+  infoCloseBtn: document.getElementById("info-close-btn"),
+  infoModalBody: document.getElementById("info-modal-body"),
   themeToggle: document.getElementById("theme-toggle"),
   modelBar: document.getElementById("model-bar"),
   globalBanner: document.getElementById("global-banner"),
@@ -133,7 +139,7 @@ const els = {
 function applyTheme(theme) {
   const safeTheme = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", safeTheme);
-  els.themeToggle.textContent = safeTheme === "dark" ? "Hell" : "Dunkel";
+  els.themeToggle.textContent = safeTheme === "dark" ? t("themeToLight") : t("themeToDark");
   try {
     localStorage.setItem("theaterbot_theme", safeTheme);
   } catch {
@@ -149,6 +155,61 @@ function initTheme() {
     saved = "dark";
   }
   applyTheme(saved);
+}
+
+// ============================================================================
+// Sprache (DE / EN) & Info-Modal
+// ============================================================================
+
+function renderInfoModalContent() {
+  const sections = t("infoSections") || [];
+  els.infoModalBody.innerHTML = sections
+    .map(
+      (sec) => `
+        <section class="modal-section">
+          <h3>${escapeHtml(sec.heading)}</h3>
+          <p>${escapeHtml(sec.body)}</p>
+        </section>
+      `
+    )
+    .join("");
+}
+
+function applyLanguageUi() {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (key) el.textContent = t(key);
+  });
+
+  els.langToggle.textContent = getLang() === "de" ? "EN" : "DE";
+
+  const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+  els.themeToggle.textContent = currentTheme === "dark" ? t("themeToLight") : t("themeToDark");
+
+  els.compareInput.placeholder = t("comparePlaceholder");
+
+  const houseCount = appState.health?.houses?.length || 12;
+  els.housesSummary.textContent = `${houseCount} ${t("housesWord")} ▾`;
+  if (appState.health) {
+    populateHouseDropdown(appState.health.houses || []);
+    const ageDays = getSnapshotAgeDays(appState.health.data_snapshot);
+    const snapDe = formatDateDe(appState.health.data_snapshot);
+    if (ageDays > 1 && snapDe) {
+      els.staleBadge.textContent = t("staleData", snapDe.slice(0, 6));
+    }
+  }
+
+  renderInfoModalContent();
+  renderModels();
+}
+
+function openInfoModal() {
+  renderInfoModalContent();
+  els.infoModal.classList.remove("hidden");
+}
+
+function closeInfoModal() {
+  els.infoModal.classList.add("hidden");
 }
 
 // ============================================================================
@@ -196,14 +257,14 @@ function renderHealth(health) {
   const houses = health.houses || [];
   const snapDe = formatDateDe(health.data_snapshot);
 
-  els.housesSummary.textContent = `${houses.length || 12} BÜHNEN ▾`;
+  els.housesSummary.textContent = `${houses.length || 12} ${t("housesWord")} ▾`;
   renderHousesMenu(houses);
 
   // Claudes Kompromiss: nur anzeigen, wenn Daten älter als 1 Tag sind
   const ageDays = getSnapshotAgeDays(health.data_snapshot);
   if (ageDays > 1 && snapDe) {
     const shortDe = snapDe.slice(0, 6); // z. B. "28.11."
-    els.staleBadge.textContent = `Daten vom ${shortDe}`;
+    els.staleBadge.textContent = t("staleData", shortDe);
     els.staleBadge.classList.remove("hidden");
   } else {
     els.staleBadge.classList.add("hidden");
@@ -252,7 +313,7 @@ function renderHousesMenu(houses) {
 
 function populateHouseDropdown(houses) {
   const currentVal = els.evHouse.value;
-  els.evHouse.innerHTML = `<option value="">Alle ${houses.length || 12} Häuser</option>`;
+  els.evHouse.innerHTML = `<option value="">${escapeHtml(t("fieldAllHouses", houses.length || 12))}</option>`;
   for (const house of houses) {
     const opt = document.createElement("option");
     opt.value = house;
@@ -275,7 +336,7 @@ function updateActiveModelLabel() {
   if (!m) {
     els.activeModelLabel.textContent = "—";
   } else {
-    const suffix = m.status === "ready" ? "" : ` (${m.status === "loading" ? "lädt…" : "offline"})`;
+    const suffix = m.status === "ready" ? "" : ` (${m.status === "loading" ? t("statusLoading") : t("statusOffline")})`;
     els.activeModelLabel.textContent = `${m.label}${suffix}`;
   }
 
@@ -284,15 +345,15 @@ function updateActiveModelLabel() {
   els.sendBtn.disabled = Boolean(lockChat);
   els.chatInput.disabled = Boolean(appState.busy || anyLoading);
   els.chatInput.placeholder = anyLoading
-    ? "Lokales Modell wird gerade geladen — Chat ist kurz gesperrt…"
-    : "Frag nach Programm, Vorstellungen, Spielorten oder Kartenstatus der 12 Hamburger Bühnen…";
+    ? t("chatLockedPlaceholder")
+    : t("chatPlaceholder");
 }
 
 function renderModels() {
   els.modelBar.innerHTML = "";
 
   if (appState.models.length === 0) {
-    els.modelBar.innerHTML = `<span class="muted-inline">Keine Modelle verfügbar</span>`;
+    els.modelBar.innerHTML = `<span class="muted-inline">${escapeHtml(t("modelsEmpty"))}</span>`;
     updateActiveModelLabel();
     renderCompareModelChecks();
     return;
@@ -319,7 +380,7 @@ function renderModels() {
       chip.title = titleParts.join(" — ");
     }
 
-    const statusLabel = isReady ? "bereit" : isLoading ? "lädt…" : "offline";
+    const statusLabel = isReady ? t("statusReady") : isLoading ? t("statusLoading") : t("statusOffline");
 
     chip.innerHTML = `
       <span class="status-dot status-dot--${escapeHtml(model.status)}" aria-hidden="true"></span>
@@ -338,7 +399,7 @@ function renderModels() {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "model-activate-btn";
-      btn.textContent = "Aktivieren";
+      btn.textContent = t("activateBtn");
       btn.disabled = Boolean(appState.pollTimer);
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -545,7 +606,7 @@ function startChatLoading(model) {
     elapsed += 1;
     els.loadingTimer.textContent = formatElapsed(elapsed);
     if (elapsed === 45) {
-      els.loadingHint.textContent = "Das dauert etwas länger, das Modell arbeitet noch.";
+      els.loadingHint.textContent = t("slowHint");
     }
   }, 1000);
 }
@@ -683,7 +744,7 @@ function startCompareLoading() {
     elapsed += 1;
     els.compareTimer.textContent = formatElapsed(elapsed);
     if (elapsed === 45) {
-      els.compareLoadingHint.textContent = "Das dauert etwas länger, das Modell arbeitet noch.";
+      els.compareLoadingHint.textContent = t("slowHint");
     }
   }, 1000);
 }
@@ -834,6 +895,22 @@ function bindEvents() {
     applyTheme(current === "dark" ? "light" : "dark");
   });
 
+  els.langToggle.addEventListener("click", () => {
+    setLang(getLang() === "de" ? "en" : "de");
+    applyLanguageUi();
+  });
+
+  els.infoBtn.addEventListener("click", openInfoModal);
+  els.infoCloseBtn.addEventListener("click", closeInfoModal);
+  els.infoModal.addEventListener("click", (e) => {
+    if (e.target === els.infoModal) closeInfoModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !els.infoModal.classList.contains("hidden")) {
+      closeInfoModal();
+    }
+  });
+
   els.tabButtons.forEach((btn) => {
     btn.addEventListener("click", () => switchView(btn.dataset.view));
   });
@@ -892,7 +969,9 @@ function bindEvents() {
 }
 
 // Start
+initLang();
 initTheme();
+applyLanguageUi();
 renderHousesMenu([]);
 renderSampleQuestions();
 bindEvents();
