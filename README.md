@@ -18,6 +18,13 @@ THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 Local models run through `llama.cpp` (`llama-server`), started from the UI.
 
+## Known limitations
+
+- **Questions should be asked in German.** The UI is available in German and English, but the data, the rules layer
+  and the prompts are German. English questions may be answered in German or match poorly; English query support
+  is not implemented yet.
+- Voice input uses the browser's Web Speech API; depending on the browser, audio may be processed by the browser vendor.
+
 ## Not in this repository
 
 The schedule data and the vector index stay on my machine (`data/`, `local_storage/`).
