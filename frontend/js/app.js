@@ -13,7 +13,7 @@ import {
   isFrontendMockActive,
   sendChat,
   setFrontendMockActive,
-} from "./api.js?v=20261203";
+} from "./api.js?v=20261207b";
 import {
   buildAssistantMessageElement,
   buildCompareColumnElement,
@@ -21,10 +21,10 @@ import {
   formatElapsed,
   formatHouseName,
   renderTicketCard,
-} from "./components.js?v=20261203";
-import { initDraggable, resetAllDragged } from "./drag.js?v=20261203";
-import { getLang, initLang, setLang, t } from "./i18n.js?v=20261203d";
-import { escapeHtml } from "./markdown.js?v=20261203";
+} from "./components.js?v=20261207b";
+import { initDraggable, resetAllDragged } from "./drag.js?v=20261207b";
+import { getLang, initLang, setLang, t } from "./i18n.js?v=20261207b";
+import { escapeHtml } from "./markdown.js?v=20261207b";
 
 const SAMPLE_QUESTIONS = [
   "Was läuft heute im Thalia Theater?",
@@ -69,6 +69,7 @@ const appState = {
   activatingModelId: null,
   newChatArmed: false,
   newChatArmTimer: null,
+  userScrolledDuringLoad: false,
 };
 
 // DOM-Referenzen
@@ -108,12 +109,16 @@ const els = {
   micBtn: document.getElementById("mic-btn"),
   sendBtn: document.getElementById("send-btn"),
   // Vergleich
+  newCompareBtn: document.getElementById("new-compare-btn"),
   compareForm: document.getElementById("compare-form"),
   compareInput: document.getElementById("compare-input"),
   compareSubmitBtn: document.getElementById("compare-submit-btn"),
   compareModelChecks: document.getElementById("compare-model-checks"),
+  comparePipelineNote: document.getElementById("compare-pipeline-note"),
   compareSamples: document.getElementById("compare-samples"),
   compareLoading: document.getElementById("compare-loading"),
+  compareStepLabel: document.getElementById("compare-step-label"),
+  compareProgressFill: document.getElementById("compare-progress-fill"),
   compareTimer: document.getElementById("compare-timer"),
   compareLoadingHint: document.getElementById("compare-loading-hint"),
   cancelCompareBtn: document.getElementById("cancel-compare-btn"),
@@ -401,7 +406,7 @@ function renderModels() {
       btn.type = "button";
       btn.className = "model-activate-btn";
       btn.textContent = t("activateBtn");
-      btn.disabled = Boolean(appState.pollTimer);
+      btn.disabled = Boolean(appState.pollTimer || appState.compareBusy);
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
         handleActivateModel(model.id);
@@ -551,6 +556,7 @@ function renderSampleQuestions() {
     pill.textContent = q;
     pill.addEventListener("click", () => {
       els.compareInput.value = q;
+      updateNewCompareBtn();
       els.compareInput.focus();
     });
     els.compareSamples.appendChild(pill);
@@ -563,7 +569,8 @@ function appendUserBubble(text) {
   el.textContent = text;
   els.chatMessages.appendChild(el);
   els.newChatBtn.disabled = false;
-  el.scrollIntoView({ behavior: "smooth", block: "end" });
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  return el;
 }
 
 function appendErrorBubble(message, modelId = null) {
@@ -589,7 +596,9 @@ function appendErrorBubble(message, modelId = null) {
   }
 
   els.chatMessages.appendChild(el);
-  el.scrollIntoView({ behavior: "smooth", block: "end" });
+  if (!appState.userScrolledDuringLoad) {
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 }
 
 function startChatLoading(model) {
@@ -622,17 +631,34 @@ function stopChatLoading() {
   clearInterval(appState.chatTimerInterval);
   appState.chatTimerInterval = null;
   appState.chatAbortController = null;
-  els.chatInput.focus();
+  els.chatInput.focus({ preventScroll: true });
 }
 
-async function submitChatMessage(rawText) {
+function markModelOfflineAfterTimeout(modelId) {
+  const m = getModelById(modelId);
+  if (m && m.kind === "local") {
+    m.status = "offline";
+    renderModels();
+  }
+}
+
+function clearOpenOffers() {
+  els.chatMessages.querySelectorAll(".offer-bar").forEach((bar) => bar.remove());
+}
+
+async function submitChatMessage(rawText, offerId = null) {
   const text = rawText.trim();
   if (!text || appState.busy) return;
 
+  clearOpenOffers();
+  appState.userScrolledDuringLoad = false;
+
   const model = getModelById(appState.activeModelId);
-  appendUserBubble(text);
-  els.chatInput.value = "";
-  updateCharCounter();
+  const userEl = appendUserBubble(text);
+  if (!offerId) {
+    els.chatInput.value = "";
+    updateCharCounter();
+  }
 
   const controller = new AbortController();
   appState.chatAbortController = controller;
@@ -644,6 +670,7 @@ async function submitChatMessage(rawText) {
         message: text,
         model: appState.activeModelId,
         session_id: appState.sessionId,
+        offer_id: offerId,
       },
       controller.signal
     );
@@ -652,19 +679,42 @@ async function submitChatMessage(rawText) {
       appState.sessionId = response.session_id;
     }
 
-    const msgEl = buildAssistantMessageElement(response, model ? model.label : response.model);
+    const msgEl = buildAssistantMessageElement(
+      response,
+      model ? model.label : response.model,
+      (offer) => submitChatMessage(offer.label, offer.id)
+    );
     els.chatMessages.appendChild(msgEl);
-    msgEl.scrollIntoView({ behavior: "smooth", block: "end" });
+
+    // Nur scrollen, wenn der Nutzer nicht selbst gescrollt hat:
+    // Passt Frage + Antwort zusammen ins Fenster, kurz nachführen; bei langen Antworten
+    // bleibt die Frage oben stehen und der Anfang der Antwort direkt sichtbar.
+    if (!appState.userScrolledDuringLoad) {
+      const composerEl = els.chatForm.closest(".composer-shell");
+      const composerH = composerEl ? composerEl.offsetHeight : 100;
+      const availableH = window.innerHeight - composerH - 40;
+      const combinedH = userEl.offsetHeight + msgEl.offsetHeight + 16;
+      if (combinedH <= availableH) {
+        msgEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        userEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
   } catch (err) {
     if (err?.name === "AbortError") {
-      appendErrorBubble("Anfrage wurde abgebrochen.");
+      appendErrorBubble(t("aborted"));
     } else if (err instanceof ApiError) {
+      if (err.code === "model_timeout") {
+        markModelOfflineAfterTimeout(appState.activeModelId);
+      }
       appendErrorBubble(
         err.message,
-        err.code === "model_not_ready" ? appState.activeModelId : null
+        err.code === "model_not_ready" || err.code === "model_timeout"
+          ? appState.activeModelId
+          : null
       );
     } else {
-      appendErrorBubble("Unerwarteter Fehler bei der Anfrage.");
+      appendErrorBubble(t("unexpectedError"));
     }
   } finally {
     stopChatLoading();
@@ -795,8 +845,41 @@ function initSpeechInput() {
 }
 
 // ============================================================================
-// Ansicht 2: Vergleichsmodus (POST /api/compare)
+// Ansicht 2: Vergleichsmodus (Pipeline über /api/models/{id}/activate + /api/compare)
 // ============================================================================
+
+function sleepAbortable(ms, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Abgebrochen", "AbortError"));
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (signal) signal.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException("Abgebrochen", "AbortError"));
+    };
+    if (signal) signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function updateComparePipelineNote() {
+  if (!els.comparePipelineNote) return;
+  const selected = appState.models.filter((m) => appState.compareSelectedIds.has(m.id));
+  const selectedLocals = selected.filter((m) => m.kind === "local");
+  const needsPipeline =
+    selectedLocals.length > 1 || selectedLocals.some((m) => m.status !== "ready");
+
+  if (needsPipeline) {
+    els.comparePipelineNote.textContent = t("comparePipelineNote");
+    els.comparePipelineNote.classList.remove("hidden");
+  } else {
+    els.comparePipelineNote.classList.add("hidden");
+  }
+}
 
 function renderCompareModelChecks() {
   els.compareModelChecks.innerHTML = "";
@@ -808,12 +891,14 @@ function renderCompareModelChecks() {
     cb.type = "checkbox";
     cb.value = model.id;
     cb.checked = appState.compareSelectedIds.has(model.id);
+    cb.disabled = Boolean(appState.compareBusy);
     cb.addEventListener("change", () => {
       if (cb.checked) {
         appState.compareSelectedIds.add(model.id);
       } else {
         appState.compareSelectedIds.delete(model.id);
       }
+      updateComparePipelineNote();
     });
 
     const dot = document.createElement("span");
@@ -828,6 +913,22 @@ function renderCompareModelChecks() {
     label.appendChild(name);
     els.compareModelChecks.appendChild(label);
   }
+  updateComparePipelineNote();
+}
+
+function setCompareProgress(percent, stepText, hintText = "") {
+  const clamped = Math.max(4, Math.min(100, Math.round(percent)));
+  if (els.compareProgressFill) {
+    els.compareProgressFill.style.width = `${clamped}%`;
+    const bar = els.compareProgressFill.parentElement;
+    if (bar) bar.setAttribute("aria-valuenow", String(clamped));
+  }
+  if (els.compareStepLabel) {
+    els.compareStepLabel.textContent = stepText;
+  }
+  if (els.compareLoadingHint) {
+    els.compareLoadingHint.textContent = hintText;
+  }
 }
 
 function startCompareLoading() {
@@ -836,18 +937,38 @@ function startCompareLoading() {
   els.compareInput.disabled = true;
   els.compareError.classList.add("hidden");
   els.compareTimer.textContent = "0:00";
-  els.compareLoadingHint.textContent = "";
+  setCompareProgress(6, t("compareRunning"), "");
   els.compareLoading.classList.remove("hidden");
+  renderModels();
 
   let elapsed = 0;
   clearInterval(appState.compareTimerInterval);
   appState.compareTimerInterval = setInterval(() => {
     elapsed += 1;
     els.compareTimer.textContent = formatElapsed(elapsed);
-    if (elapsed === 45) {
-      els.compareLoadingHint.textContent = t("slowHint");
-    }
   }, 1000);
+}
+
+function updateNewCompareBtn() {
+  if (!els.newCompareBtn) return;
+  const hasContent =
+    els.compareResults.children.length > 0 ||
+    !els.compareError.classList.contains("hidden") ||
+    els.compareInput.value.trim().length > 0 ||
+    appState.compareBusy;
+  els.newCompareBtn.disabled = !hasContent;
+}
+
+function handleNewCompare() {
+  if (appState.compareBusy && appState.compareAbortController) {
+    appState.compareAbortController.abort();
+  }
+  els.compareResults.innerHTML = "";
+  els.compareError.classList.add("hidden");
+  els.compareError.textContent = "";
+  els.compareInput.value = "";
+  updateNewCompareBtn();
+  els.compareInput.focus();
 }
 
 function stopCompareLoading() {
@@ -858,6 +979,46 @@ function stopCompareLoading() {
   clearInterval(appState.compareTimerInterval);
   appState.compareTimerInterval = null;
   appState.compareAbortController = null;
+  renderModels();
+  updateNewCompareBtn();
+}
+
+async function activateAndWaitForModel(modelId, signal) {
+  stopModelPolling();
+  await activateModel(modelId);
+  appState.models.forEach((item) => {
+    if (item.kind === "local") {
+      item.status = item.id === modelId ? "loading" : "offline";
+      item.error = null;
+    }
+  });
+  renderModels();
+
+  const startedAt = Date.now();
+  while (true) {
+    await sleepAbortable(MODEL_POLL_INTERVAL_MS, signal);
+    const data = await getModels();
+    appState.models = data.models || [];
+    const target = getModelById(modelId);
+    renderModels();
+
+    if (target && target.status === "ready") {
+      return target;
+    }
+    if (target && target.error) {
+      throw new ApiError("model_failed", target.error, 502);
+    }
+    if (target && target.status === "offline") {
+      throw new ApiError("model_failed", t("modelFailedBanner", target.label), 502);
+    }
+    if (Date.now() - startedAt > MODEL_POLL_TIMEOUT_MS) {
+      throw new ApiError(
+        "timeout",
+        t("modelTimeoutBanner", target ? target.label : modelId),
+        504
+      );
+    }
+  }
 }
 
 async function handleCompareSubmit(e) {
@@ -865,42 +1026,122 @@ async function handleCompareSubmit(e) {
   if (appState.compareBusy) return;
 
   const message = els.compareInput.value.trim();
-  const models = appState.models
-    .filter((m) => appState.compareSelectedIds.has(m.id))
-    .map((m) => m.id);
+  const selectedModels = appState.models.filter((m) =>
+    appState.compareSelectedIds.has(m.id)
+  );
 
   if (!message) {
-    els.compareError.textContent = "Bitte gib zuerst eine Frage ein.";
+    els.compareError.textContent = t("compareNeedMsg");
     els.compareError.classList.remove("hidden");
     return;
   }
 
-  if (models.length === 0) {
-    els.compareError.textContent = "Bitte wähle mindestens ein Modell für den Vergleich aus.";
+  if (selectedModels.length === 0) {
+    els.compareError.textContent = t("compareNeedModel");
     els.compareError.classList.remove("hidden");
     return;
   }
+
+  // Reihenfolge: zuerst bereits bereite Modelle (Cloud, dann aktives lokales),
+  // danach die übrigen lokalen Modelle nacheinander — spart einen Modellwechsel.
+  const queue = [
+    ...selectedModels.filter((m) => m.kind === "cloud"),
+    ...selectedModels.filter((m) => m.kind === "local" && m.status === "ready"),
+    ...selectedModels.filter((m) => m.kind === "local" && m.status !== "ready"),
+  ].map((m) => m.id);
 
   const controller = new AbortController();
   appState.compareAbortController = controller;
   els.compareResults.innerHTML = "";
   startCompareLoading();
 
+  const total = queue.length;
+
   try {
-    const data = await compareModels({ message, models }, controller.signal);
-    const results = data?.results || [];
-    els.compareResults.innerHTML = "";
-    for (const entry of results) {
-      const modelObj = getModelById(entry.model);
-      const col = buildCompareColumnElement(entry, modelObj, handleActivateModel);
-      els.compareResults.appendChild(col);
+    for (let idx = 0; idx < total; idx += 1) {
+      if (controller.signal.aborted) {
+        throw new DOMException("Abgebrochen", "AbortError");
+      }
+
+      const modelId = queue[idx];
+      let modelObj = getModelById(modelId);
+      const label = modelObj ? modelObj.label : modelId;
+      const stepHeader = t("compareStepProgress", idx + 1, total, label);
+
+      // Lokales Modell bei Bedarf automatisch laden (entlädt vorheriges lokales Modell)
+      if (modelObj && modelObj.kind === "local" && modelObj.status !== "ready") {
+        setCompareProgress(
+          ((idx + 0.15) / total) * 100,
+          stepHeader,
+          t("comparePhaseLoading", label)
+        );
+        try {
+          modelObj = await activateAndWaitForModel(modelId, controller.signal);
+        } catch (loadErr) {
+          if (loadErr?.name === "AbortError") throw loadErr;
+          const errEntry = {
+            model: modelId,
+            ok: false,
+            error: {
+              code: loadErr?.code || "model_failed",
+              message: t("compareLoadFailed", label, loadErr?.message || "Unbekannter Fehler"),
+            },
+          };
+          els.compareResults.appendChild(
+            buildCompareColumnElement(errEntry, modelObj, handleActivateModel)
+          );
+          continue;
+        }
+      }
+
+      // Modell abfragen
+      setCompareProgress(
+        ((idx + 0.55) / total) * 100,
+        stepHeader,
+        t("comparePhaseQuerying", label)
+      );
+
+      try {
+        const data = await compareModels({ message, models: [modelId] }, controller.signal);
+        const results = data?.results || [];
+        const entry = results[0] || {
+          model: modelId,
+          ok: false,
+          error: { code: "model_failed", message: t("compareNoAnswer") },
+        };
+        if (!entry.ok && entry.error?.code === "model_timeout") {
+          markModelOfflineAfterTimeout(modelId);
+        }
+        const col = buildCompareColumnElement(entry, getModelById(modelId), handleActivateModel);
+        els.compareResults.appendChild(col);
+      } catch (queryErr) {
+        if (queryErr?.name === "AbortError") throw queryErr;
+        if (queryErr?.code === "model_timeout") {
+          markModelOfflineAfterTimeout(modelId);
+        }
+        const errEntry = {
+          model: modelId,
+          ok: false,
+          error: {
+            code: queryErr?.code || "model_failed",
+            message: queryErr?.message || t("compareFailed"),
+          },
+        };
+        els.compareResults.appendChild(
+          buildCompareColumnElement(errEntry, getModelById(modelId), handleActivateModel)
+        );
+      }
+
+      setCompareProgress(((idx + 1) / total) * 100, stepHeader, "");
     }
   } catch (err) {
-    els.compareError.textContent =
-      err?.name === "AbortError"
-        ? "Vergleich wurde abgebrochen."
-        : err.message || "Vergleich fehlgeschlagen.";
-    els.compareError.classList.remove("hidden");
+    if (err?.name === "AbortError") {
+      els.compareError.textContent = t("compareAborted");
+      els.compareError.classList.remove("hidden");
+    } else {
+      els.compareError.textContent = err?.message || t("compareFailed");
+      els.compareError.classList.remove("hidden");
+    }
   } finally {
     stopCompareLoading();
   }
@@ -1040,8 +1281,27 @@ function bindEvents() {
   els.newChatBtn.addEventListener("click", handleNewChat);
   initSpeechInput();
 
+  // Wenn der Nutzer waehrend des Ladens manuell scrollt, nicht mehr automatisch springen
+  const markManualScroll = () => {
+    if (appState.busy) {
+      appState.userScrolledDuringLoad = true;
+    }
+  };
+  window.addEventListener("wheel", markManualScroll, { passive: true });
+  window.addEventListener("touchmove", markManualScroll, { passive: true });
+  window.addEventListener("keydown", (e) => {
+    if (
+      appState.busy &&
+      ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)
+    ) {
+      appState.userScrolledDuringLoad = true;
+    }
+  });
+
   // Vergleich
   els.compareForm.addEventListener("submit", handleCompareSubmit);
+  els.compareInput.addEventListener("input", updateNewCompareBtn);
+  els.newCompareBtn.addEventListener("click", handleNewCompare);
   els.cancelCompareBtn.addEventListener("click", () => {
     if (appState.compareAbortController) {
       appState.compareAbortController.abort();

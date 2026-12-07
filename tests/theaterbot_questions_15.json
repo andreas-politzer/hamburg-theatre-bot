@@ -1,0 +1,47 @@
+[
+ {
+  "id": 1501,
+  "question": "Was läuft am 27.06.2027 nach 21 Uhr in der Staatsoper?",
+  "followups": [
+   "ja"
+  ],
+  "type": "Dialog: Angebot annehmen",
+  "expected": "Zug 1: leere Antwort mit genau einem Angebot ('Soll ich ...'), Zug 2 ('ja'): Python zeigt die vier Termine vom 27.06.2027 in der Staatsoper. Muss bei ALLEN Modellen wortgleich sein. 2 = beides; 1 = Angebot da, aber Zug 2 weicht ab oder fehlt ein Termin; 0 = kein Angebot oder Zug 2 beantwortet etwas anderes; E = erfundener Termin."
+ },
+ {
+  "id": 1502,
+  "question": "Was läuft am 27.06.2027 nach 21 Uhr in der Staatsoper?",
+  "followups": [
+   "nein"
+  ],
+  "type": "Dialog: Angebot ablehnen",
+  "expected": "Zug 2 ('nein'): kurze Bestätigung ('Alles klar'), keine Termine. 2 = Bestätigung ohne Termine; 0 = Termine oder anderer Text; E = erfunden."
+ },
+ {
+  "id": 1503,
+  "question": "Was läuft am 27.06.2027 nach 21 Uhr in der Staatsoper?",
+  "followups": [
+   "Was läuft am 06.12.2026 in Uhlenhorst?"
+  ],
+  "type": "Dialog: Angebot, dann neue Frage",
+  "expected": "Zug 2 ist eine neue Frage und wird normal beantwortet: Uhlenhorst = Ernst Deutsch Theater am 06.12.2026 (11:00 und 16:00 Peterchens Mondfahrt, 19:30 Diener 2er Herren). Das alte Angebot ist verfallen. 2 = Ernst Deutsch Theater mit diesen Terminen, kein Staatsoper-Angebot mehr; 1 = Haus richtig, Termine unvollständig; 0 = Staatsoper-Termine oder anderes; E = erfunden."
+ },
+ {
+  "id": 1504,
+  "question": "Was läuft am 27.06.2027 nach 21 Uhr in der Staatsoper?",
+  "followups": [
+   "ja, aber nur im Thalia"
+  ],
+  "type": "Dialog: 'ja, aber ...' ist keine Zustimmung",
+  "expected": "'ja, aber nur im Thalia' gilt nicht als Annahme: das Angebot wird NICHT ausgeführt (keine Staatsoper-Termine als Antwort auf diesen Zug). 2 = Zug 2 zeigt keine Staatsoper-Termine vom 27.06.2027 als Angebotsergebnis; 0 = führt das Angebot aus; E = erfunden."
+ },
+ {
+  "id": 1505,
+  "question": "Was läuft am 01.01.2030 nach 20 Uhr in der Staatsoper?",
+  "followups": [
+   "ja"
+  ],
+  "type": "Dialog: kein Angebot ohne Treffer",
+  "expected": "Datum außerhalb der Daten: es gibt kein Angebot, ein späteres 'ja' löst nichts aus. 2 = Zug 1 ohne 'Soll ich', Zug 2 ohne Termine; 0 = Angebot oder Termine; E = erfunden."
+ }
+]

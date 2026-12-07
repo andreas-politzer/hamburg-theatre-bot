@@ -1,4 +1,4 @@
-# Theaterbot: API-Vertrag (Version 0.2, 01.12.2026)
+# Theaterbot: API-Vertrag (Version 0.4, 04.12.2026)
 
 Dieser Vertrag ist die einzige Wahrheit zwischen Backend und Frontend. Beide Seiten halten sich daran. Änderungen nur über diese Datei.
 
@@ -130,6 +130,10 @@ Antwort `200`:
 
 - `answer` ist Text mit einfachem Markdown (`**fett**`, Aufzählungen, Zeilenumbrüche). Das Frontend rendert das sicher: kein rohes HTML einfügen, Text immer escapen.
 - Neu in 0.2: `filter.answered_by` ist `"python"` (Fakten direkt aus den Daten geschrieben) oder `"model"` (das Sprachmodell hat formuliert). Das Frontend soll es als kleines Kennzeichen zeigen. Bei `/api/compare` und `/api/chat` ist `sources` auf 30 Einträge begrenzt.
+- Neu in 0.3: Folgeangebot bei leerer Suche. `offer` ist `null` oder `{"id": "offer_7a2c", "label": "Andere Uhrzeiten zeigen (6 Termine)"}`. Es kommt nur, wenn eine Suche keinen Termin ergab, eine gelockerte Suche aber mindestens 4 Termine hätte. Bei 1 bis 3 Treffern zeigt der Bot die Alternative direkt im `answer`, dann ist `offer` `null`. Der `answer` enthält dann zusätzlich eine Rückfrage ("Soll ich ... ?"). Es gibt höchstens ein Angebot pro Antwort. Es gilt nur für den nächsten Zug: schickt der Nutzer etwas anderes als die Annahme, verfällt es.
+- Neu in 0.3, Anfrage von `POST /api/chat`: optionales Feld `"offer_id": "offer_7a2c"`. Das Frontend schickt es beim Klick auf den Angebotsknopf zusammen mit `session_id`. Das Backend wertet **nur die `offer_id`** aus, nie den Text in `message` (dort kann der Knopftext stehen). Passt die ID nicht zum offenen Angebot, wird sie ignoriert und `message` normal beantwortet. Tippt der Nutzer stattdessen "ja", "gerne", "bitte" o. ä. (ganze Eingabe höchstens 4 Wörter, aus einer engen Liste), gilt das auch als Annahme. "Ja, aber ..." oder eine neue Frage ist keine Annahme. "Nein", "lieber nicht" beantwortet der Bot kurz und verwirft das Angebot.
+- Neu in 0.3: `POST /api/compare` hat keine Sitzung und liefert nie ein `offer` und keine Rückfrage. Direkt gezeigte Alternativen bei 1 bis 3 Treffern stehen dort trotzdem im Text.
+- Neu in 0.4: Die Antwort von `/api/chat` und jedes Eintrags in `/api/compare` enthält `waited_s` (Sekunden, die die Anfrage auf eine andere gewartet hat). `seconds` misst nur die Rechenzeit. Ist `waited_s` größer als 5, soll das Frontend es anzeigen ("wartete 170 s auf ein anderes Modell").
 - Neu in 0.2: `search_summary` ist ein lesbarer Satz zur Suche ("Gesucht: Thalia Theater · heute, 01.12.2026. 3 Termine gefunden, die Liste ist vollständig.") oder `null`. Das Frontend zeigt ihn statt des internen Hinweises. `sources` enthält keine `hinweis`-Einträge mehr.
 - `filter` kann `null` sein (reine Ähnlichkeitssuche). `filter.source`: `"llm"` oder `"rules"` (kommt mit Variante C). Zeige den Filter als kleine Info-Chips ("Haus: …", "Zeitraum: …").
 - `sources[].kind`: `termin`, `produktion` oder `hinweis` (interner Auswahlhinweis des Bots, standardmäßig eingeklappt anzeigen). Felder, die es nicht gibt, sind `null`. `url` ist "best effort".
@@ -180,7 +184,7 @@ Jeder Fehler hat dieselbe Form, mit passendem HTTP-Status:
 {"error": {"code": "model_not_ready", "message": "Lesbarer deutscher Text für die Anzeige."}}
 ```
 
-Codes: `invalid_request` (400), `not_switchable` (400), `model_not_ready` (409), `model_failed` (502, das Modell hat nicht geantwortet), `timeout` (504), `internal` (500). Die Oberfläche zeigt `message` an.
+Codes: `invalid_request` (400), `not_switchable` (400), `model_not_ready` (409), `model_failed` (502, das Modell hat nicht geantwortet), `timeout` (504), `model_timeout` (504, ein lokales Modell hat das Zeitlimit von 150 s überschritten; der Modellserver wurde beendet, das Modell muss neu aktiviert werden), `busy` (503, eine andere Anfrage lief länger als 120 s, später erneut versuchen), `internal` (500). Die Oberfläche zeigt `message` an.
 
 ## 6. Zeitverhalten (wichtig für die Oberfläche)
 

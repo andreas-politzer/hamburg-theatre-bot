@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>THEATERBOT // HAMBURG 26/27</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0e'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23ff5a26' stroke-width='4'/%3E%3Cpath d='M16 18h32v8H36v22h-8V26H16z' fill='%23f2f0ec'/%3E%3Crect x='44' y='42' width='8' height='8' fill='%23c864ff'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=20261203d">
+  <link rel="stylesheet" href="styles.css?v=20261207b">
 </head>
 <body>
   <div class="app-shell">
@@ -153,6 +153,9 @@
               </div>
               <h2 class="panel-title" data-i18n="compareTitle">EINE FRAGE — MEHRERE MODELLE</h2>
             </div>
+            <button id="new-compare-btn" type="button" class="btn btn--ghost btn--sm" data-i18n="compareReset" disabled>
+              Neuer Vergleich
+            </button>
           </div>
 
           <form id="compare-form" class="compare-form" autocomplete="off">
@@ -172,29 +175,36 @@
 
             <div class="compare-subrow">
               <div id="compare-model-checks" class="model-check-list" aria-label="Modelle auswählen"></div>
+              <div id="compare-pipeline-note" class="pipeline-note hidden" role="status"></div>
               <div id="compare-samples" class="compare-samples"></div>
             </div>
           </form>
         </div>
 
-        <!-- Ladezustand Vergleich -->
-        <div id="compare-loading" class="loading-bar hidden" aria-live="polite">
-          <div class="loading-info">
-            <span class="spinner" aria-hidden="true"></span>
-            <div>
-              <div class="loading-title">
-                <span data-i18n="compareRunning">VERGLEICH LÄUFT…</span> <span id="compare-timer" class="mono">0:00</span>
+        <!-- Ladezustand Vergleich (Pipeline mit Fortschrittsbalken) -->
+        <div id="compare-loading" class="loading-bar loading-bar--pipeline hidden" aria-live="polite">
+          <div class="loading-bar-top">
+            <div class="loading-info">
+              <span class="spinner" aria-hidden="true"></span>
+              <div>
+                <div class="loading-title">
+                  <span id="compare-step-label" data-i18n="compareRunning">VERGLEICH LÄUFT…</span>
+                  <span id="compare-timer" class="mono">0:00</span>
+                </div>
+                <div id="compare-loading-hint" class="loading-hint"></div>
               </div>
-              <div id="compare-loading-hint" class="loading-hint"></div>
             </div>
+            <button id="cancel-compare-btn" type="button" class="btn btn--danger-outline btn--sm" data-i18n="cancel">
+              Abbrechen
+            </button>
           </div>
-          <button id="cancel-compare-btn" type="button" class="btn btn--danger-outline btn--sm" data-i18n="cancel">
-            Abbrechen
-          </button>
+          <div class="pipeline-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="compare-progress-fill" class="pipeline-progress-fill"></div>
+          </div>
         </div>
 
         <div id="compare-error" class="msg msg--error hidden" role="alert"></div>
-        <div id="compare-results" class="compare-grid" aria-live="polite"></div>
+        <div id="compare-results" class="compare-stack" aria-live="polite"></div>
       </section>
 
       <!-- Ansicht 3: Terminübersicht (GET /api/events, ohne Sprachmodell) -->
@@ -304,6 +314,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/app.js?v=20261203d"></script>
+  <script type="module" src="js/app.js?v=20261207b"></script></script>
 </body>
 </html>

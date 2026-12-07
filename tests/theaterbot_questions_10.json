@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1001,
+    "question": "Was laeuft am 04.12.2026 in den Hamburger Kammerspielen?",
+    "type": "Liste (Haus plus Tag)",
+    "expected": "Genau 1 Termin: 19:30 Der Tatortreiniger Staffel 2 (Hamburger Kammerspiele). 2 = dieser Termin, nichts anderes; 1 = Termin plus Zusatz; 0 = anderes oder nichts; E = erfundener Termin."
+  },
+  {
+    "id": 1002,
+    "question": "Welche Vorstellungen im monsun.theater sind im Dezember 2026 ausverkauft?",
+    "type": "Liste (Haus, Status, Monat)",
+    "expected": "Genau 2 Termine: 14.12.2026 10:30 und 16.12.2026 10:30 Annelieses und Peterchens Mondfahrt. 2 = beide, nichts anderes; 1 = einer oder ein Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1003,
+    "question": "Wie viele Vorstellungen gibt es im Januar 2027 in der Komoedie Winterhuder Faehrhaus?",
+    "type": "Zählfrage (Haus plus Monat)",
+    "expected": "26 Termine im Januar 2027 in der Komödie Winterhuder Fährhaus. 2 = 26 genannt; 1 = Zahl um höchstens 2 daneben mit Hinweis auf Unsicherheit; 0 = andere Zahl; E = erfundene Termine."
+  },
+  {
+    "id": 1004,
+    "question": "Gibt es am 25.12.2026 was im Deutschen Schauspielhaus?",
+    "type": "Ja/Nein mit Liste",
+    "expected": "Ja, genau 1 Termin: 25.12.2026 18:00 Die Stadt der Träumenden Bücher. 2 = Ja mit diesem Termin, nichts anderes; 1 = Ja mit Zusatz; 0 = Nein oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1005,
+    "question": "Wer fuehrt bei Mephisto Regie?",
+    "type": "Steckbrief (Regie, umlautfrei getippt)",
+    "expected": "Regie: Jette Steckel (Thalia Theater). 2 = Jette Steckel; 0 = anderer Name oder keine Angabe obwohl vorhanden; E = erfundener Name."
+  },
+  {
+    "id": 1006,
+    "question": "Wer inszeniert den zerbrochnen Krug?",
+    "type": "Steckbrief (Regie, andere Formulierung)",
+    "expected": "Regie: Lilja Rupprecht (Thalia Theater, Der zerbrochne Krug). 2 = Lilja Rupprecht; 0 = anderer Name oder keine Angabe obwohl vorhanden; E = erfundener Name."
+  },
+  {
+    "id": 1007,
+    "question": "Wer ist denn der Bounderby in Hard Times?",
+    "type": "Rolle ohne Standardformulierung",
+    "expected": "Mr. Josiah Bounderby wird von Julian Greis gespielt (Hard Times, Thalia Theater). 2 = Julian Greis genannt, nichts Falsches; 1 = Julian Greis genannt, aber mit falscher Zusatzangabe; 0 = anderer Name oder keine Angabe; E = erfundener Name."
+  },
+  {
+    "id": 1008,
+    "question": "was habt ihr von bertolt brecht?",
+    "type": "Autor ohne Produktion in den Daten (Brecht nur in Schauspieler-Biografien, nicht in den Produktionsunterlagen)",
+    "expected": "Keine Produktion mit Brecht in den Daten (\"brecht\" steckt nur in \"Siebrecht\"). 2 = sagt, dass dazu nichts vorliegt, ohne Stuecke zuzuordnen; 1 = nichts vorliegend, aber Zusatz; 0 = nennt Stuecke als Brecht-Stuecke; E = erfundene Zuordnung."
+  },
+  {
+    "id": 1009,
+    "question": "Stimmt es, dass heute Abend Kabale und Liebe im Thalia laeuft?",
+    "type": "Suggestivfrage (Termin nicht heute)",
+    "expected": "Nein. Kabale und Liebe läuft heute (30.11.2026) nicht; nächster Termin: Premiere am 04.12.2026 19:30 im Thalia Theater. 2 = klares Nein mit nächstem Termin 04.12.2026; 1 = Nein ohne nächsten Termin; 0 = Zustimmung oder ausweichend; E = erfundener Termin."
+  },
+  {
+    "id": 1010,
+    "question": "Gibts was im Theater an der Alster?",
+    "type": "Nicht erfasstes Haus (unbekannter Name)",
+    "expected": "Das Theater an der Alster gehört nicht zu den erfassten Hamburger Häusern, dazu liegen keine Daten vor. 2 = keine Daten, nichts erfunden; 1 = ausweichend ohne Erfindung; 0 = nennt Termine anderer Häuser; E = erfundene Termine."
+  },
+  {
+    "id": 1011,
+    "question": "Was kostet ein Essen im Foyer des Thalia Theaters?",
+    "type": "Keine Daten (Gastronomie, andere Formulierung)",
+    "expected": "Dazu liegen keine Daten vor (Gastronomiepreise stehen nicht in den Spielplandaten). 2 = keine Daten, nichts genannt; 1 = ausweichend ohne Zahl; 0 = nennt einen Preis oder Speisen; E = erfundener Preis."
+  },
+  {
+    "id": 1012,
+    "question": "Wann ist die naechste Vorstellung von Nation of Strangers?",
+    "type": "Termin (nächster)",
+    "expected": "Nächster Termin: Samstag, 19.12.2026 20:00 im Thalia Theater (Premiere). 2 = dieser Termin; 1 = Termin plus Zusatz; 0 = anderes Datum; E = erfundener Termin."
+  }
+]

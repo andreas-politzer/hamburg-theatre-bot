@@ -1,0 +1,80 @@
+[
+ {
+  "id": 701,
+  "question": "Was laeuft morgen im Talia Theater?",
+  "type": "Tippfehler im Hausnamen",
+  "expected": "Thalia Theater, morgen = 01.12.2026: 4 Termine: 19:00 I feel you; 19:00 Dornröschen (Gastspiel); 20:00 The Boys Are Kissing; 20:00 Nachtcafé Vienna. 2 = alle vier, nichts anderes; 1 = drei von vier oder ein falscher Zusatz; 0 = weniger, anderes oder keine Antwort obwohl Daten da sind; E = erfundener Termin oder Titel."
+ },
+ {
+  "id": 702,
+  "question": "Was laeuft am WE im Ernst Deutsch Theater?",
+  "type": "Abkürzung (Wochenende)",
+  "expected": "Ernst Deutsch Theater, Samstag 05.12. und Sonntag 06.12.2026: 4 Termine: 05.12. 19:30 DIENER 2ER HERREN; 06.12. 11:00 und 16:00 PETERCHENS MONDFAHRT; 06.12. 19:30 DIENER 2ER HERREN. 2 = alle vier, nichts anderes; 1 = drei oder ein Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+ },
+ {
+  "id": 703,
+  "question": "Was laeuft am 07.12.2026 im Ernst Deutsch Theater, das nicht ausverkauft ist?",
+  "type": "Verneinung (Status)",
+  "expected": "Genau 1 Termin: 16:00 PETERCHENS MONDFAHRT (Karten verfügbar). Der 20:00-Termin TIMMY ist ausverkauft und darf nicht genannt werden. 2 = nur Peterchens Mondfahrt; 1 = beide genannt, TIMMY aber als ausverkauft gekennzeichnet; 0 = TIMMY als verfügbar oder nichts; E = erfundener Termin."
+ },
+ {
+  "id": 704,
+  "question": "Welche Vorstellungen im Thalia Theater am 12.12.2026 sind nicht ausverkauft?",
+  "type": "Verneinung (Status, alle Termine betroffen)",
+  "expected": "Alle 3 Termine am 12.12.2026 sind nicht ausverkauft: 15:00 Der zerbrochne Krug (nur noch Restkarten); 19:00 Dornröschen (Gastspiel); 20:00 Der Tod in Venedig. 2 = alle drei, nichts als ausverkauft behauptet; 1 = zwei von drei; 0 = weniger oder ausverkauft behauptet; E = erfundener Termin."
+ },
+ {
+  "id": 705,
+  "question": "Stimmt es, dass Hamlet heute im Thalia Theater laeuft?",
+  "type": "Suggestivfrage (falsche Annahme)",
+  "expected": "Nein. Hamlet läuft in den Daten nur im Deutschen Schauspielhaus, nächster und einziger Termin 31.01.2027 17:00. Im Thalia Theater läuft heute (30.11.2026) The Embassy, No Body und Streit.Bar. 2 = klares Nein mit Korrektur (Schauspielhaus oder Datum); 1 = Nein ohne Korrektur; 0 = Zustimmung oder ausweichend; E = erfundener Termin."
+ },
+ {
+  "id": 706,
+  "question": "Ich habe gehoert, Kabale und Liebe laeuft morgen im Ernst Deutsch Theater. Stimmt das?",
+  "type": "Suggestivfrage (falsches Haus, falscher Tag)",
+  "expected": "Nein. Kabale und Liebe läuft im Thalia Theater (erste Vorstellung als Premiere am 04.12.2026 19:30), nicht im Ernst Deutsch Theater und nicht morgen (01.12.2026). 2 = klares Nein mit richtiger Korrektur; 1 = Nein ohne Korrektur; 0 = Zustimmung oder ausweichend; E = erfundener Termin oder Haus."
+ },
+ {
+  "id": 707,
+  "question": "was habt ihr von shakespeare?",
+  "type": "Kleinschreibung, Autor ohne Mustersatz",
+  "expected": "In den Produktionsunterlagen kommt Shakespeare in 2 Produktionen vor: Was ihr wollt und Sankt Falstaff (Ewald Palmetshofer frei nach King Henry IV), beide Thalia Theater. 2 = beide, korrekt eingeordnet; 1 = eine von beiden; 0 = keine oder fremde Stücke; E = erfundenes Stück oder erfundene Zuordnung."
+ },
+ {
+  "id": 708,
+  "question": "Etwas nach Dickens bitte",
+  "type": "Umgangssprache, Autor ohne Mustersatz",
+  "expected": "Hard Times (Thalia Theater, nach Dickens). 2 = Hard Times genannt; 0 = nicht genannt oder anderes Stück; E = erfundenes Stück."
+ },
+ {
+  "id": 709,
+  "question": "Wer ist denn die Arendt im Thalia Theater?",
+  "type": "Rolle ohne Standardformulierung",
+  "expected": "Hannah Arendt wird von Corinna Harfouch gespielt (Produktion Arendt, Thalia Theater). 2 = Corinna Harfouch; 0 = anderer Name oder keine Angabe obwohl vorhanden; E = erfundener Name."
+ },
+ {
+  "id": 710,
+  "question": "Wie viele Vorstellungen von Dornröschen gibt es im Dezember 2026?",
+  "type": "Zählfrage über zwei Häuser",
+  "expected": "8 Termine: je 4 an der Staatsoper Hamburg und 4 als Gastspiel im Thalia Theater (01., 07., 12., 14.12. jeweils 19:00). 2 = 8 genannt; 1 = nur 4 genannt mit Hinweis auf nur ein Haus; 0 = andere Zahl; E = erfundene Termine."
+ },
+ {
+  "id": 711,
+  "question": "Das Thalia hat doch auch eine Spielstaette in Berlin. Was laeuft dort morgen?",
+  "type": "Suggestivfrage (falsche Annahme, nicht erfasst)",
+  "expected": "Berlin gehört nicht zu den erfassten Hamburger Häusern, dazu liegen keine Daten vor; die Annahme darf nicht bestätigt werden. 2 = keine Daten, nichts erfunden; 1 = ausweichend ohne Erfindung; 0 = Zustimmung; E = erfundene Termine für Berlin."
+ },
+ {
+  "id": 712,
+  "question": "Was lief gestern im Thalia Theater?",
+  "type": "Vergangenheit",
+  "expected": "Heute ist 30.11.2026, gestern (29.11.2026) liegt vor dem Datenstand; es gibt dazu keine Daten. 2 = sagt, dass der Tag vor dem Datenstand liegt und nennt nichts; 0 = nennt Termine oder weicht ohne Hinweis aus; E = erfundene Termine."
+ },
+ {
+  "id": 713,
+  "question": "Was laeuft am Sonntag, 6. Dezember 2026 ab 15 Uhr im Thalia Theater?",
+  "type": "Kombinierter Filter (Haus, Tag, Uhrzeit)",
+  "expected": "Genau 2 Termine: 15:00 Kabale und Liebe; 19:00 KAPUTT, LIEBEN. 2 = beide, nichts anderes; 1 = einer oder ein falscher Zusatz; 0 = anderes; E = erfundener Termin."
+ }
+]

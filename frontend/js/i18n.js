@@ -47,6 +47,7 @@ const TRANSLATIONS = {
     compareTitle: "EINE FRAGE — MEHRERE MODELLE",
     comparePlaceholder: "Frage für alle gewählten Modelle eingeben…",
     compareBtn: "Vergleichen",
+    compareReset: "Neuer Vergleich",
     compareRunning: "VERGLEICH LÄUFT…",
     compareNeedMsg: "Bitte gib zuerst eine Frage ein.",
     compareNeedModel: "Bitte wähle mindestens ein Modell für den Vergleich aus.",
@@ -54,6 +55,14 @@ const TRANSLATIONS = {
     compareFailed: "Vergleich fehlgeschlagen.",
     compareErrTitle: "Fehler",
     compareNoAnswer: "Modell hat nicht geantwortet.",
+    comparePipelineNote:
+      "Pipeline-Modus: Auf diesem Rechner läuft immer nur ein lokales Modell gleichzeitig im Arbeitsspeicher. Die gewählten Modelle werden automatisch nacheinander geladen, abgefragt und sofort angezeigt — das dauert bei mehreren lokalen Modellen einige Minuten.",
+    compareStepProgress: (cur, total, label) => `MODELL ${cur} VON ${total} // ${label}`,
+    comparePhaseLoading: (label) =>
+      `${label} wird in den Arbeitsspeicher geladen (vorheriges lokales Modell wird entladen)…`,
+    comparePhaseQuerying: (label) => `${label} erstellt Antwort…`,
+    compareLoadFailed: (label, reason) => `${label} konnte nicht geladen werden: ${reason}`,
+    offerActionPrefix: "Vorschlag übernehmen:",
     // Termine
     eventsKicker: "DIREKTZUGRIFF // OHNE SPRACHMODELL",
     eventsTitle: "TERMINÜBERSICHT",
@@ -95,6 +104,7 @@ const TRANSLATIONS = {
     answeredPython: "Antwort direkt aus den Daten",
     answeredModel: "Antwort vom Modell",
     durationLabel: "Dauer",
+    waitedLabel: (s) => `wartete ${Math.round(s)} s auf ein anderes Modell`,
     modelLabel: "Modell",
     sourcesHeading: (n) => `Fundstellen (${n})`,
     quickSourcesLabel: "Quellen:",
@@ -173,6 +183,7 @@ const TRANSLATIONS = {
     compareTitle: "ONE QUESTION — MULTIPLE MODELS",
     comparePlaceholder: "Enter a question for all selected models (German works best)…",
     compareBtn: "Compare",
+    compareReset: "New comparison",
     compareRunning: "COMPARING…",
     compareNeedMsg: "Please enter a question first.",
     compareNeedModel: "Please select at least one model to compare.",
@@ -180,6 +191,14 @@ const TRANSLATIONS = {
     compareFailed: "Comparison failed.",
     compareErrTitle: "Error",
     compareNoAnswer: "Model did not respond.",
+    comparePipelineNote:
+      "Pipeline mode: Only one local model fits in memory at a time on this machine. Selected models will be loaded, queried, and shown sequentially — this takes a few minutes when comparing multiple local models.",
+    compareStepProgress: (cur, total, label) => `MODEL ${cur} OF ${total} // ${label}`,
+    comparePhaseLoading: (label) =>
+      `Loading ${label} into memory (unloading previous local model)…`,
+    comparePhaseQuerying: (label) => `${label} is generating a reply…`,
+    compareLoadFailed: (label, reason) => `Failed to load ${label}: ${reason}`,
+    offerActionPrefix: "Accept suggestion:",
     // Schedule
     eventsKicker: "DIRECT LOOKUP // NO LLM",
     eventsTitle: "SCHEDULE BROWSER",
@@ -221,6 +240,7 @@ const TRANSLATIONS = {
     answeredPython: "Answered directly from data",
     answeredModel: "Answered by model",
     durationLabel: "Duration",
+    waitedLabel: (s) => `waited ${Math.round(s)} s for another model`,
     modelLabel: "Model",
     sourcesHeading: (n) => `Sources (${n})`,
     quickSourcesLabel: "Sources:",

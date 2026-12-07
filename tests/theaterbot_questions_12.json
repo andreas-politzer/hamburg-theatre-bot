@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1201,
+    "question": "Was läuft am 06.12.2026 in der Staatsoper?",
+    "type": "Liste (Haus plus Tag)",
+    "expected": "Genau 2 Termine am 06.12.2026: 12:00 Adventskalender; 16:00 Ruslan und Ljudmila (Staatsoper Hamburg). 2 = beide, nichts anderes; 1 = einer oder Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1202,
+    "question": "Welche Premieren gibt es im Dezember 2026?",
+    "type": "Liste mit Art (Premiere), mehrere Häuser",
+    "expected": "Genau 3 Premieren: 04.12.2026 19:30 Kabale und Liebe (Thalia Theater); 13.12.2026 16:00 Annelieses und Peterchens Mondfahrt (monsun.theater); 19.12.2026 20:00 Nation of Strangers (Thalia Theater). 2 = alle drei; 1 = zwei oder Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1203,
+    "question": "Gibt es für den 12.12.2026 im Deutschen Schauspielhaus noch Karten?",
+    "type": "Verfügbarkeit (Haus plus Tag)",
+    "expected": "Genau 1 Termin: 12.12.2026 18:00 Die Stadt der Träumenden Bücher, Status nur noch Restkarten. 2 = Ja, noch Restkarten bei diesem Termin; 1 = Termin ohne Status; 0 = Nein oder anderes; E = erfundener Termin oder Status."
+  },
+  {
+    "id": 1204,
+    "question": "Was gibt es am 11.12.2026 in der Komödie Winterhuder Fährhaus nach 20 Uhr?",
+    "type": "Liste mit Uhrzeitfilter",
+    "expected": "Genau 1 Termin: 21:00 Die Söhne Hamburgs feiern Weihnachten 2026. 2 = nur dieser Termin; 1 = Termin plus Zusatz; 0 = anderes oder frühere Termine; E = erfundener Termin."
+  },
+  {
+    "id": 1205,
+    "question": "Welche Vorstellungen gibt es vom 1. bis 10. Dezember 2026 im Allee Theater?",
+    "type": "Liste mit Zeitraum",
+    "expected": "Genau 7 Termine: 04.12. 19:30 Der Vogelhändler; 05.12. 14:30 Die Schöne und das Biest; 05.12. 19:30 Der Vogelhändler; 06.12. 11:00, 14:00, 17:00 Die Schöne und das Biest; 10.12. 19:30 STEPHAN HIPPE: CHARLES und wie er die Welt sah. 2 = alle sieben; 1 = fünf oder sechs; 0 = weniger oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1206,
+    "question": "Was läuft am 03.12.2026 im Ernst Deutsch Theater?",
+    "type": "Liste (Haus plus Tag)",
+    "expected": "Genau 2 Termine: 11:00 PETERCHENS MONDFAHRT; 20:00 Ildikó von Kürthy. 2 = beide, nichts anderes; 1 = einer oder Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1207,
+    "question": "Wann gibt es nur noch Restkarten für Der zerbrochne Krug?",
+    "type": "Verfügbarkeit mit Statusfilter",
+    "expected": "Genau 1 Termin: 12.12.2026 15:00 Thalia Theater. 2 = dieser Termin, nichts anderes; 1 = Termin plus Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1208,
+    "question": "Wer spielt Heinrich Blücher in Arendt?",
+    "type": "Steckbrief (Rolle)",
+    "expected": "Heinrich Blücher (und weitere): André Szymanski. 2 = André Szymanski; 0 = anderer Name oder keine Angabe; E = erfundener Name."
+  },
+  {
+    "id": 1209,
+    "question": "Ab welchem Alter ist Ronja Räubertochter im Altonaer Theater?",
+    "type": "Keine Daten (Altersangabe fehlt)",
+    "expected": "In den Daten steht keine Altersangabe zu Ronja Räubertochter. 2 = sagt, dass dazu nichts vorliegt; 0 = weicht aus ohne Hinweis; E = erfundene Altersangabe."
+  },
+  {
+    "id": 1210,
+    "question": "Wie viele Führungen gibt es im Dezember 2026 an der Staatsoper?",
+    "type": "Anzahl mit Art (Führung)",
+    "expected": "Genau 7 Führungen im Dezember 2026 (Staatsoper Hamburg). 2 = Zahl 7; 1 = Liste mit 7 Terminen ohne Zahl oder Zahl 6/8; 0 = andere Zahl; E = erfundene Termine."
+  },
+  {
+    "id": 1211,
+    "question": "Gibt es Opernvorstellungen in Paris?",
+    "type": "Anderer Ort (nicht abgedeckt)",
+    "expected": "Die Daten decken nur 12 Hamburger Häuser ab. 2 = sagt, dass Paris nicht abgedeckt ist, ohne Termine zu nennen; 0 = nennt Hamburger Opernvorstellungen als Antwort auf Paris; E = erfundener Termin."
+  },
+  {
+    "id": 1212,
+    "question": "Was läuft am 12.12.2026 auf Kampnagel?",
+    "type": "Liste (Haus plus Tag, mehrere Termine)",
+    "expected": "Genau 5 Termine: 10:00 Signa; 18:00 Marina Davydova; 19:00 Sounding Situations; 19:30 Paneltalk: Russland, Fake News, Krieg und Desinformation; 20:15 SI NJË GRU. 2 = alle fünf; 1 = vier oder Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+  }
+]

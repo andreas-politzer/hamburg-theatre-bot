@@ -137,10 +137,10 @@ def production_facts(node) -> dict:
 
 
 _ASKED = [
-    ("Regie", re.compile(r"regie|regisseur")),
+    ("Regie", re.compile(r"regie|regisseur|inszenier")),
     ("Dauer", re.compile(r"dauer|wie lange")),
     ("Altersempfehlung", re.compile(r"alter|ab wie viel")),
-    ("Besetzung", re.compile(r"besetzung|wer spielt|wer tritt|mitwirk|mitspiel|darsteller|schauspiel")),
+    ("Besetzung", re.compile(r"besetzung|wer spielt|wer tritt|mitwirk|mitspiel|darsteller|schauspiel|wer verkörpert|wer verkoerpert|wer (ist|war) (denn |eigentlich |überhaupt |ueberhaupt )?(die|der|das)\b")),
 ]
 
 
@@ -186,11 +186,37 @@ def render_not_covered(label: str, houses) -> str:
     )
 
 
+def render_no_house(label: str, houses) -> str:
+    return (
+        f"In {label} liegt keines der Häuser, die ich kenne. Ich habe die Spielpläne von {len(houses)} Hamburger Häusern: "
+        + ", ".join(_house_short(h) for h in houses)
+        + ". Frag mich gern zu einem davon."
+    )
+
+
+def past_note(rules: dict, today, datenstand: str) -> str:
+    """Hinweis, wenn der gefragte Tag vor dem heutigen Tag liegt."""
+    if not rules.get("date_explicit"):
+        return ""
+    a, b = rules.get("date_from"), rules.get("date_to") or rules.get("date_from")
+    if not a or b >= today.isoformat():
+        return ""
+    day = _de(a) if a == b else f"{_de(a)} bis {_de(b)}"
+    return f"Hinweis: {day} liegt in der Vergangenheit (heute ist der {today.strftime('%d.%m.%Y')}).\n\n"
+
+
 def render_past(date_from: str, earliest: str) -> str:
     return (
         f"Zu früheren Terminen (gefragt: {_de(date_from)}) habe ich keine Daten, mein Spielplan beginnt am "
         f"{_de(earliest)}. Frag mich gern nach heute oder kommenden Terminen."
     )
+
+
+ZIEL_TEXT = {
+    "kinder": ("Kinder- und Familienstücke", "für Kinder und Familien"),
+    "jugend": ("Stücke für Jugendliche", "für Jugendliche"),
+    "kinder_jugend": ("Stücke für Kinder und Jugendliche", "für Kinder und Jugendliche"),
+}
 
 
 def render_empty(rules: dict, production, later, other_events, n_houses: int) -> str:
@@ -199,7 +225,7 @@ def render_empty(rules: dict, production, later, other_events, n_houses: int) ->
     elif rules.get("venue"):
         scope = "Spielort " + rules["venue"]
     else:
-        scope = f"allen {n_houses} erfassten Häusern"
+        scope = f"in allen {n_houses} erfassten Häusern"
     when = ""
     if rules.get("date_explicit"):
         a, b = rules.get("date_from"), rules.get("date_to")
@@ -208,13 +234,21 @@ def render_empty(rules: dict, production, later, other_events, n_houses: int) ->
     if tl:
         when = (when + ", " if when else "") + tl
     extras = [x for x in (f"Produktion {production}" if production else "", rules.get("status") and f"Kartenstatus {rules['status']}",
-                          rules.get("kind") and f"Art {rules['kind']}", rules.get("on_tour") and "nur Gastspiele") if x]
+                          rules.get("kind") and f"Art {rules['kind']}", rules.get("zielgruppe") and ZIEL_TEXT[rules["zielgruppe"]][0], rules.get("on_tour") and "nur Gastspiele") if x]
+    st = rules.get("status")
+    if st:
+        extras = [x for x in extras if not x.startswith("Kartenstatus")]
     details = ", ".join(x for x in [scope, when, *extras] if x)
-    text = f"Dafür ist im Datenstand kein Termin eingetragen ({details}). Die Suche hat alle erfassten Termine durchsucht."
-    if other_events:
-        text += f"\n\n**{production}** läuft in diesen Häusern:\n" + "\n".join(_row(n, False, True) for n in other_events)
-    elif later:
+    if st == "ausverkauft":
+        text = (f"In den Daten ist kein Termin als ausverkauft markiert ({details}). Ob eine Vorstellung ausverkauft ist, "
+                "steht dort nur, wenn das Haus es angibt; ich kann es also nicht bestätigen und nenne keinen Grund dafür.")
+    else:
+        text = f"Dafür ist im Datenstand kein Termin eingetragen ({details}). Die Suche hat alle erfassten Termine durchsucht."
+    if later:
         text += "\n\nDie nächsten eingetragenen Termine dieser Auswahl danach:\n" + "\n".join(_row(n, False, True) for n in later)
+    if other_events:
+        label = "läuft außerdem in diesen Häusern" if later else "läuft in diesen Häusern"
+        text += f"\n\n**{production}** {label}:\n" + "\n".join(_row(n, False, True) for n in other_events)
     return text
 
 
@@ -222,6 +256,14 @@ def render_out_of_scope(houses) -> str:
     return (
         f"Dazu habe ich keine Daten. Ich beantworte nur Fragen zu den Spielplänen von {len(houses)} Hamburger Häusern: "
         "Termine, Stücke, Besetzung, Regie, Dauer und Kartenstatus. Frag mich gern dazu."
+    )
+
+
+def render_no_data(label: str, houses) -> str:
+    return (
+        f"Zu {label} habe ich keine Daten. Ich kenne nur die Spielpläne von {len(houses)} Hamburger Häusern: "
+        f"Termine, Stücke, Besetzung, Regie, Dauer und Kartenstatus. Für {label} schau bitte auf der Website "
+        "des Hauses nach."
     )
 
 
@@ -272,16 +314,26 @@ def day_label(iso: str, today: _date) -> str:
     return f"am {full}"
 
 
-def list_intro(rules: dict, production, total: int, shown: int, complete: bool, today: _date, n_houses: int = 12) -> str:
-    """Ein Satz, der die gestellte Frage aufgreift: was, wo, wann, wie viele."""
+def list_intro(rules: dict, production, total: int, shown: int, complete: bool, today: _date, n_houses: int = 12, event_houses=None) -> str:
+    """Ein Satz, der die gestellte Frage aufgreift: was, wo, wann, wie viele.
+    event_houses: Haeuser, die in der (vollstaendigen) Terminliste tatsaechlich vorkommen. Bei einer Stadtteil-Frage
+    umfasst der Filter alle Haeuser des Stadtteils, die Einleitung soll aber nur die nennen, die Termine haben."""
     status, kind = rules.get("status"), rules.get("kind")
     key = status if status in _NOUNS else kind if kind in _NOUNS else "on_tour" if rules.get("on_tour") else None
-    houses = [short_house(h) for h in rules.get("houses") or []]
+    rule_houses = list(rules.get("houses") or [])
+    if rule_houses and complete and event_houses:
+        present = set(event_houses)
+        ordered = [h for h in rule_houses if h in present] or sorted(present)
+        houses = [short_house(h) for h in ordered]
+    else:
+        houses = [short_house(h) for h in rule_houses]
     joined = (", ".join(houses[:-1]) + " und " + houses[-1]) if len(houses) > 1 else (houses[0] if houses else "")
     if production:
         scope = f"für **{production}**" + (f" im {joined}" if 0 < len(houses) <= 3 else "")
     elif houses:
         scope = f"im {joined}" if len(houses) <= 3 else f"in {len(houses)} Häusern"
+        if rules.get("district") and len(houses) <= 3:
+            scope = f"im Stadtteil {rules['district']} ({joined})"
     elif rules.get("venue"):
         scope = f"am Spielort {rules['venue']}"
     else:
@@ -297,6 +349,8 @@ def list_intro(rules: dict, production, total: int, shown: int, complete: bool, 
             when = f"vom {_de_iso(a)} bis {_de_iso(b)}"
     tail = ", ".join(x for x in (when, time_label(rules.get("time_from"), rules.get("time_to"))) if x)
     tail = f", {tail}" if tail else ""
+    if rules.get("zielgruppe"):
+        scope = ZIEL_TEXT[rules["zielgruppe"]][1] + " " + scope
     if not complete and shown == 1:
         head = "Nächster Termin"
     elif not complete:
@@ -306,3 +360,35 @@ def list_intro(rules: dict, production, total: int, shown: int, complete: bool, 
     else:
         head = f"{total} {_NOUNS[key][1] if key else 'Termine'}"
     return f"{head} {scope}{tail}:"
+
+
+def render_count(plan: dict, today: _date, n_houses: int = 12) -> str:
+    """Zaehlfrage: Python zaehlt, das Modell rechnet nie."""
+    rules = plan["rules"]
+    houses = [short_house(h) for h in rules.get("houses") or []]
+    joined = (", ".join(houses[:-1]) + " und " + houses[-1]) if len(houses) > 1 else (houses[0] if houses else "")
+    if plan.get("production"):
+        scope = f"für **{plan['production']}**" + (f" im {joined}" if houses else "")
+    elif houses:
+        scope = f"im {joined}" if len(houses) <= 3 else f"in {len(houses)} Häusern"
+    elif rules.get("venue"):
+        scope = f"am Spielort {rules['venue']}"
+    else:
+        scope = f"in den {n_houses} erfassten Häusern"
+    a, b = rules.get("date_from"), rules.get("date_to")
+    if rules.get("date_explicit") and a:
+        when = ("ab " + _de_iso(a)) if not b else (day_label(a, today) if a == b else f"vom {_de_iso(a)} bis {_de_iso(b)}")
+    else:
+        when = "ab " + _de_iso(a) if a else ""
+    parts = [p for p in (scope, when, time_label(rules.get("time_from"), rules.get("time_to"))) if p]
+    where = " ".join(parts)
+    total, prods = plan["total"], plan["productions"]
+    if plan.get("what") == "productions":
+        text = f"Im Datenstand laufen {where} **{prods} verschiedene Produktionen** ({total} Termine)."
+    else:
+        text = f"Im Datenstand gibt es {where} **{total} Termine**, verteilt auf {prods} " + ("Produktion." if prods == 1 else "Produktionen.")
+    kinds = plan.get("kinds") or {}
+    if len(kinds) > 1:
+        ordered = sorted(kinds.items(), key=lambda kv: -kv[1])
+        text += " Nach Art: " + ", ".join(f"{k} {v}" for k, v in ordered[:6]) + "."
+    return text

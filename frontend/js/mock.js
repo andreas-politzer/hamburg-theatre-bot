@@ -115,7 +115,7 @@ export async function mockActivateModel(id) {
   return { id, status: "loading" };
 }
 
-export async function mockChat({ message, model, session_id }, signal) {
+export async function mockChat({ message, model, session_id, offer_id = null }, signal) {
   const target = state.models.find((m) => m.id === model);
   if (!target || target.status !== "ready") {
     throw {
@@ -126,7 +126,119 @@ export async function mockChat({ message, model, session_id }, signal) {
 
   await wait(model === "haiku" ? 900 : 2200, signal);
 
-  const isHamlet = message.toLowerCase().includes("hamlet");
+  if (offer_id === "offer_mock_week") {
+    return {
+      session_id: session_id || "s_mock_1",
+      model,
+      answer:
+        "Hier sind die **6 Termine in der nächsten Woche** (07.12.–13.12.2026) im Altonaer Theater und Ohnsorg-Theater:\n\n1. **Zwerg Nase**, Mo 07.12., 11:00 Uhr, Ohnsorg-Theater\n2. **Altes Land**, Di 08.12., 19:00 Uhr, Ohnsorg-Theater\n3. **Extrawurst**, Mi 09.12., 19:30 Uhr, Altonaer Theater\n4. **Mord im Orientexpress**, Do 10.12., 19:30 Uhr, Altonaer Theater\n5. **Zwerg Nase**, Sa 12.12., 14:00 Uhr, Ohnsorg-Theater\n6. **De Ohnsorg-Wiehnachtsshow**, So 13.12., 19:00 Uhr, Ohnsorg-Theater",
+      seconds: 0.8,
+      data_snapshot: "2026-11-30",
+      search_summary: "Gesucht: nächste Woche (07.12.–13.12.2026). 6 Termine gefunden.",
+      filter: {
+        source: "rules",
+        answered_by: "python",
+        needs_events: true,
+        date_from: "2026-12-07",
+        date_to: "2026-12-13",
+        house: null,
+        production: null,
+        status: null,
+        kind: null,
+        on_tour: null,
+        limit: null,
+      },
+      offer: null,
+      sources: [],
+    };
+  }
+
+  const lower = (message || "").toLowerCase();
+  if (lower === "hallo" || lower === "moin") {
+    return {
+      session_id: session_id || "s_mock_1",
+      model,
+      answer: "Moin! Frag mich gern nach Terminen, Stücken oder Spielorten der 12 Hamburger Bühnen.",
+      seconds: 0.3,
+      data_snapshot: "2026-11-30",
+      filter: { source: "rules", answered_by: "python" },
+      offer: null,
+      sources: [],
+    };
+  }
+
+  if (lower.includes("morgen")) {
+    const lines = [
+      "10:00 Uhr: **Pettersson bekommt Weihnachtsbesuch** · Altonaer Theater",
+      "11:00 Uhr: **Weihnachtsmärchen Zwerg Nase** · Ohnsorg-Theater",
+      "12:30 Uhr: **Ronja Räubertochter** · Altonaer Theater",
+      "13:30 Uhr: **Weihnachtsmärchen Zwerg Nase** · Ohnsorg-Theater",
+      "14:00 Uhr: **Der Froschkönig – Küssen verboten** · Komödie Winterhuder Fährhaus",
+      "14:30 Uhr: **Die Schöne und das Biest** · Allee Theater",
+      "15:00 Uhr: **Ballettgespräch NEUE WELTEN** · Staatsoper Hamburg",
+      "16:00 Uhr: **Weihnachtsmärchen Zwerg Nase** · Ohnsorg-Theater",
+      "17:30 Uhr: **Ronja Räubertochter** · Altonaer Theater",
+      "18:00 Uhr: **NEUE WELTEN** · Staatsoper Hamburg",
+      "19:00 Uhr: **Altes Land** · Ohnsorg-Theater",
+      "19:30 Uhr: **Der Vogelhändler** · Allee Theater",
+      "19:30 Uhr: **Der Club der toten Dichter** · Altonaer Theater",
+      "19:30 Uhr: **Der Tatortreiniger Staffel 2** · Hamburger Kammerspiele",
+      "19:30 Uhr: **Laios** · Deutsches Schauspielhaus",
+      "20:00 Uhr: **Draußen vor der Tür** · Thalia Theater",
+      "20:00 Uhr: **Feierabend** · Thalia Theater (Gaußstraße)",
+      "20:15 Uhr: **BEFORE WE ARE SWALLOWED [AGAIN]** · Lichthof Theater",
+      "20:30 Uhr: **2:22 – Eine Geistergeschichte** · Komödie Winterhuder Fährhaus",
+    ];
+    return {
+      session_id: session_id || "s_mock_1",
+      model,
+      answer: `19 Termine in Hamburg, morgen:\n\n${lines.map((l) => `- ${l}`).join("\n")}`,
+      seconds: 0.9,
+      data_snapshot: "2026-11-30",
+      search_summary: "Gesucht: alle 12 Häuser · morgen. 19 Termine gefunden, die Liste ist vollständig.",
+      filter: {
+        source: "rules",
+        answered_by: "python",
+        needs_events: true,
+        date_from: "2026-12-01",
+        date_to: "2026-12-01",
+      },
+      offer: null,
+      sources: [],
+    };
+  }
+
+  if (lower.includes("angebot") || lower.includes("kinder")) {
+    return {
+      session_id: session_id || "s_mock_1",
+      model,
+      answer:
+        "In dieser Woche ist im Datenstand vom 30.11.2026 kein passender Termin eingetragen. In der nächsten Woche gibt es 6 Termine — soll ich sie dir zeigen?",
+      seconds: 0.4,
+      data_snapshot: "2026-11-30",
+      search_summary: "Gesucht: diese Woche. 0 Termine gefunden.",
+      filter: {
+        source: "rules",
+        answered_by: "python",
+        needs_events: true,
+        date_from: "2026-11-30",
+        date_to: "2026-12-06",
+        house: null,
+        production: null,
+        status: null,
+        kind: null,
+        on_tour: null,
+        limit: null,
+      },
+      offer: {
+        id: "offer_mock_week",
+        label: "Nächste Woche suchen (6 Termine)",
+      },
+      sources: [],
+    };
+  }
+
+  const isHamlet = lower.includes("hamlet");
   if (isHamlet) {
     return {
       session_id: session_id || "s_mock_1",
@@ -269,8 +381,8 @@ export async function mockCompare({ message, models }, signal) {
   for (const modelId of models) {
     try {
       const res = await mockChat({ message, model: modelId, session_id: null }, signal);
-      const { session_id, ...rest } = res;
-      results.push({ model: modelId, ok: true, response: rest });
+      const { session_id, offer, ...rest } = res;
+      results.push({ model: modelId, ok: true, response: { ...rest, offer: null } });
     } catch (err) {
       if (err?.name === "AbortError") throw err;
       results.push({

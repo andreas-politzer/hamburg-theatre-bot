@@ -7,6 +7,7 @@ Ergebnis: results/run_<Zeitstempel>_<LLM>.json mit Antwort, Dauer und den
 gefundenen Textstuecken pro Frage. Bewertet wird danach nach den festen Regeln.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -38,6 +39,23 @@ def main() -> None:
         try:
             response = engine.chat(item["question"])
             error = None
+            # Dialoge: weitere Zuege in derselben Unterhaltung (Folgeangebote); die Antworten werden angehaengt
+            followups = item.get("followups") or []
+            if followups:
+                parts = ["Zug 1: " + str(response)]
+                for number, follow in enumerate(followups, start=2):
+                    reply = engine.chat(follow)
+                    parts.append(f"Zug {number} (Eingabe: {follow!r}): " + str(reply))
+                    response = reply
+
+                class _Joined:
+                    source_nodes = response.source_nodes
+                    text = "\n\n".join(parts)
+
+                    def __str__(self):
+                        return self.text
+
+                response = _Joined()
         except Exception as exc:  # zum Beispiel Kontext zu lang: Frage als Fehler festhalten, Lauf geht weiter
             error = f"{type(exc).__name__}: {str(exc)[:300]}"
 
@@ -67,13 +85,14 @@ def main() -> None:
         )
         print(f"[{item['id']:>2}] {seconds:>5} s  {item['question']}\n     -> {str(response)[:200]!r}")
     RESULTS_PATH.mkdir(exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     tag = "filter" if USE_DATE_FILTER else "basis"
     if FILTER_LENIENT_PARSE:
         tag += "_lenient"
     if FILTER_VARIANT in ("c", "c2", "c3"):
         tag += "_" + FILTER_VARIANT.upper()
-    out = RESULTS_PATH / f"run_{stamp}_{llm_name}_{tag}_{questions_file.stem}.json"
+    run_tag = os.getenv("THEATERBOT_RUN_TAG", "")
+    out = RESULTS_PATH / f"run_{stamp}_{llm_name}_{tag}_{questions_file.stem}{('_' + run_tag) if run_tag else ''}.json"
     meta = {
         "llm": llm_name,
         "embedding": EMBEDDING_MODEL_NAME,

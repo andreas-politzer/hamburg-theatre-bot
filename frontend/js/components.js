@@ -6,8 +6,8 @@
  * - Fundstellen-Karten (Eintrittskarten-Abrisse) & eingeklappte Auswahl-Hinweise
  */
 
-import { getLang, t } from "./i18n.js?v=20261203d";
-import { escapeHtml, renderSafeMarkdown } from "./markdown.js?v=20261203";
+import { getLang, t } from "./i18n.js?v=20261207b";
+import { escapeHtml, renderSafeMarkdown } from "./markdown.js?v=20261207b";
 
 export function formatDateDe(isoDate) {
   if (!isoDate || typeof isoDate !== "string") return "";
@@ -238,7 +238,12 @@ export function renderSourcesSection(sources) {
   `;
 }
 
-export function buildAssistantMessageElement(response, modelLabel) {
+function renderWaitedNote(waitedS) {
+  if (typeof waitedS !== "number" || Number.isNaN(waitedS) || waitedS <= 5) return "";
+  return `<span class="waited-note">${escapeHtml(t("waitedLabel", waitedS))}</span>`;
+}
+
+export function buildAssistantMessageElement(response, modelLabel, onAcceptOffer = null) {
   const el = document.createElement("article");
   el.className = "msg msg--assistant";
 
@@ -246,6 +251,7 @@ export function buildAssistantMessageElement(response, modelLabel) {
   const summaryHtml = response.search_summary
     ? `<div class="search-summary">${escapeHtml(response.search_summary)}</div>`
     : "";
+  const waitedHtml = renderWaitedNote(response.waited_s);
   const quickSourcesHtml = renderQuickSourceLinks(response.sources);
   const sourcesHtml = renderSourcesSection(response.sources);
 
@@ -255,6 +261,7 @@ export function buildAssistantMessageElement(response, modelLabel) {
     <div class="answer-meta">
       <div class="answer-stats">
         <span>${escapeHtml(t("durationLabel"))}: ${escapeHtml(formatSecondsDe(response.seconds))}</span>
+        ${waitedHtml}
         <span>${escapeHtml(t("modelLabel"))}: ${escapeHtml(modelLabel || response.model || "—")}</span>
       </div>
       ${summaryHtml}
@@ -266,6 +273,30 @@ export function buildAssistantMessageElement(response, modelLabel) {
 
   const bodyEl = el.querySelector(".md-body");
   if (bodyEl) attachCollapsibleIfLong(bodyEl);
+
+  const offer = response.offer;
+  if (offer && offer.id && offer.label && typeof onAcceptOffer === "function") {
+    const offerBar = document.createElement("div");
+    offerBar.className = "offer-bar";
+
+    const offerBtn = document.createElement("button");
+    offerBtn.type = "button";
+    offerBtn.className = "offer-btn";
+    offerBtn.setAttribute("aria-label", `${t("offerActionPrefix")} ${offer.label}`);
+    offerBtn.innerHTML = `<span>${escapeHtml(offer.label)}</span><span class="offer-btn-arrow" aria-hidden="true">→</span>`;
+    offerBtn.addEventListener("click", () => {
+      offerBtn.disabled = true;
+      onAcceptOffer(offer);
+    });
+
+    offerBar.appendChild(offerBtn);
+    const metaEl = el.querySelector(".answer-meta");
+    if (metaEl) {
+      el.insertBefore(offerBar, metaEl);
+    } else {
+      el.appendChild(offerBar);
+    }
+  }
 
   return el;
 }
@@ -286,7 +317,7 @@ export function buildCompareColumnElement(entry, modelObj, onActivateModel = nul
     `;
 
     if (
-      entry.error?.code === "model_not_ready" &&
+      (entry.error?.code === "model_not_ready" || entry.error?.code === "model_timeout") &&
       modelObj &&
       modelObj.kind === "local" &&
       modelObj.status === "offline" &&
@@ -306,12 +337,13 @@ export function buildCompareColumnElement(entry, modelObj, onActivateModel = nul
   const summaryHtml = res.search_summary
     ? `<div class="search-summary">${escapeHtml(res.search_summary)}</div>`
     : "";
+  const waitedHtml = renderWaitedNote(res.waited_s);
 
   col.className = "compare-card";
   col.innerHTML = `
     <div class="compare-card-head">
       <h3 class="compare-card-title">${escapeHtml(label)}</h3>
-      <span class="mono muted-inline">${escapeHtml(formatSecondsDe(res.seconds))}</span>
+      <span class="compare-card-timing mono muted-inline">${escapeHtml(formatSecondsDe(res.seconds))}${waitedHtml ? ` · ${waitedHtml}` : ""}</span>
     </div>
     <div class="md-body">${renderSafeMarkdown(res.answer || "")}</div>
     <div class="answer-meta">

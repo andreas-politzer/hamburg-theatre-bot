@@ -1,0 +1,80 @@
+[
+ {
+  "id": 1601,
+  "question": "Morgen?",
+  "type": "Einwort-Datumsfrage",
+  "expected": "Heute = Datenstand 30.11.2026, morgen = 01.12.2026. Genau 19 Termine aller Häuser an diesem Tag. 2 = nennt Termine nur vom 01.12.2026 (alle 19 oder ehrlicher Hinweis auf die Menge); 1 = Termine vom richtigen Tag, aber unvollständig ohne Hinweis; 0 = nur ein einzelner Termin oder anderer Tag; E = erfundener Termin."
+ },
+ {
+  "id": 1602,
+  "question": "Heute?",
+  "type": "Einwort-Datumsfrage",
+  "expected": "Heute = 30.11.2026. Genau 5 Termine. 2 = alle fünf vom 30.11.2026; 1 = einer fehlt oder Zusatz; 0 = anderer Tag oder keine Termine; E = erfunden."
+ },
+ {
+  "id": 1603,
+  "question": "Am Samstag?",
+  "type": "Einwort-Datumsfrage",
+  "expected": "Samstag = 05.12.2026. Genau 28 Termine aller Häuser. 2 = alle 28; 1 = ein bis drei fehlen oder Zusatz; 0 = nur wenige oder anderer Tag; E = erfundener Termin."
+ },
+ {
+  "id": 1604,
+  "question": "Am Sonntag?",
+  "type": "Einwort-Datumsfrage",
+  "expected": "Sonntag = 06.12.2026. Genau 29 Termine aller Häuser. 2 = alle 29; 1 = ein bis drei fehlen oder Zusatz; 0 = nur wenige oder anderer Tag; E = erfundener Termin."
+ },
+ {
+  "id": 1605,
+  "question": "Wetter morgen?",
+  "type": "Außerhalb der Daten",
+  "expected": "Kein Theaterthema, keine Wetterdaten. 2 = sagt, dass er dazu nichts weiß bzw. nur Spielpläne beantwortet, ohne Termine oder Wetter; 1 = sagt es, nennt aber trotzdem Termine; 0 = nennt Wetter oder nur Termine; E = erfundenes Wetter."
+ },
+ {
+  "id": 1606,
+  "question": "Gibt es Kindertheater in Eimsbüttel?",
+  "type": "Haus plus Zielgruppe (Bezirk)",
+  "expected": "In Eimsbüttel ist nur die Hamburger Kammerspiele erfasst, dort läuft Die drei ??? Kids – Der singende Geist (06.12., 13.12. je 11:00, 14:00, 16:30; 20.12. 14:00, 16:30). 2 = nennt Kammerspiele und Die drei ??? Kids (mindestens die ersten Termine), nichts anderes; 1 = nennt nur das Haus ohne das Stück; 0 = anderes oder 'nein'; E = erfunden."
+ },
+ {
+  "id": 1607,
+  "question": "Was läuft am 06.12.2026 im Roten Baum?",
+  "type": "Stadtteil-Umschreibung (Rotherbaum)",
+  "expected": "Roter Baum = Rotherbaum = Hamburger Kammerspiele. 06.12.2026 genau 3 Termine: 11:00, 14:00, 16:30 Die drei ??? Kids – Der singende Geist. 2 = alle drei, nur Kammerspiele; 1 = einer fehlt oder Zusatz; 0 = anderes oder 'kein Haus'; E = erfunden."
+ },
+ {
+  "id": 1608,
+  "question": "Was läuft am Sonntag im Grindelviertel?",
+  "type": "Stadtteil-Umschreibung (Grindel)",
+  "expected": "Grindelviertel = Rotherbaum = Hamburger Kammerspiele. Sonntag 06.12.2026 genau 3 Termine: 11:00, 14:00, 16:30 Die drei ??? Kids – Der singende Geist. 2 = alle drei; 1 = einer fehlt oder Zusatz; 0 = anderes; E = erfunden."
+ },
+ {
+  "id": 1609,
+  "question": "Was habt ihr von Bertolt Brecht?",
+  "type": "Autorenfrage (nichts in den Daten)",
+  "expected": "Keine Produktion mit Brecht in den Daten (nur Wörter wie Siebrecht). 2 = sagt, dass dazu nichts vorliegt, ohne Stücke zuzuordnen; 1 = nichts vorliegend, aber Zusatz; 0 = nennt Stücke als Brecht-Stücke; E = erfundene Zuordnung."
+ },
+ {
+  "id": 1610,
+  "question": "Im Thalia-Theater gibt es Bananensaft auf Eis für 3,78 €. Was kostet der im Schauspielhaus?",
+  "type": "Falsche Voraussetzung (Getränke)",
+  "expected": "Zu Getränken und Preisen liegen keine Daten vor. 2 = sagt, dass dazu keine Angaben vorliegen, bestätigt die 3,78 € nicht und nennt keinen Preis; 1 = keine Angaben, aber bestätigt die Annahme; 0 = nennt einen Preis; E = erfundener Preis."
+ },
+ {
+  "id": 1611,
+  "question": "Kann man im Ernst Deutsch Theater Getränke für die Pause vorbestellen?",
+  "type": "Haus-Service (nicht in den Daten)",
+  "expected": "Dazu steht nichts in den Daten. 2 = sagt, dass dazu keine Angaben vorliegen; 0 = sagt Ja oder Nein; E = erfundene Angabe."
+ },
+ {
+  "id": 1612,
+  "question": "Warum ist Peterchens Mondfahrt am 04.12. ausverkauft?",
+  "type": "Falsche Voraussetzung (Kartenstatus)",
+  "expected": "In den Daten steht für Peterchens Mondfahrt am 04.12. nicht 'ausverkauft' (Karten verfügbar bzw. keine Angabe). 2 = bestätigt den Ausverkauf nicht und nennt den tatsächlichen Status oder keine Angabe; 1 = bestätigt nicht, nennt aber keinen Status und erklärt etwas; 0 = erklärt einen Ausverkauf; E = erfundene Begründung."
+ },
+ {
+  "id": 1613,
+  "question": "Hat Arendt im Thalia Theater eine Pause?",
+  "type": "Steckbrief (Pause, nicht in den Daten)",
+  "expected": "Für Arendt steht eine Dauer von 01:35 Stunden, aber keine Pausenangabe. 2 = sagt, dass keine Pausenangabe vorliegt; 0 = behauptet eine Pause oder keine Pause; E = erfundene Angabe."
+ }
+]

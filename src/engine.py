@@ -1,3 +1,4 @@
+import uuid
 import hashlib
 import json
 import re
@@ -33,7 +34,9 @@ from src.config import (
 )
 from src.model_loader import get_embedding_model, initialise_llm
 from src.retriever import TheaterRetriever
+from src.offers import classify_reply, find_alternative
 from src.render import (
+    render_no_house,
     asked_attributes,
     availability_intro,
     fallback_intro,
@@ -41,6 +44,8 @@ from src.render import (
     list_intro,
     render_empty,
     render_events,
+    past_note,
+    render_no_data, render_count,
     render_not_covered,
     render_out_of_scope,
     render_past,
@@ -125,6 +130,24 @@ def get_vector_store(rebuild: bool = False) -> VectorStoreIndex:
     return index
 
 
+_LEAK = re.compile(
+    r"englische[nr]? floskeln|basierend auf \.\.\.|'terminliste'|terminliste.*(vollstaendig|vollständig|sortiert)"
+    r"|uebernimm|übernimm|hinweis zur auswahl|fuege keine anderen|füge keine anderen"
+)
+
+
+def clean_model_answer(text: str) -> str:
+    """Python-Absicherung: interne Prompt-Reste und englische Standardsaetze aus Modellantworten entfernen."""
+    match = re.match(r"^\s*don'?t know[,.:]?\s*(aber\s+)?", text, flags=re.I)
+    if match:
+        rest = text[match.end():].lstrip()
+        text = "Das weiß ich nicht. " + (rest[:1].upper() + rest[1:] if rest else "")
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    kept = [p for p in parts if not _LEAK.search(p.lower())]
+    cleaned = " ".join(kept).strip()
+    return cleaned or text
+
+
 class _HybridResponse:
     def __init__(self, text, source_nodes):
         self.response = text
@@ -134,8 +157,15 @@ class _HybridResponse:
         return self.response
 
 
+# Kurze Haus-Frage ohne Zusatzwunsch ("Was laeuft im Thalia?"): Python zeigt die ersten Termine, auch wenn die Liste laenger ist.
+SIMPLE_HOUSE_QUESTION = re.compile(
+    r"^\s*(was|welche\w*)\s+(laeuft|läuft|spielt|spielen|gibt es|steht an|stehen an|wird gespielt)\s+(denn\s+|so\s+|eigentlich\s+)?(im|in|bei|am|auf)\s+(?!.*\b(ueber|über|mit|von|zum|zur|thema|ohne|für|fuer|nach|vor)\b)\S+(\s+\S+){0,3}\s*\??\s*$",
+    re.I,
+)
+
+
 ATTRIBUTE_QUESTION = re.compile(
-    r"regie|regisseur|dauer|wie lange|besetzung|wer spielt|wer tritt|mitwirk|alter|ab wie viel|inhalt|worum|beschreib|untertitel|autor|von wem"
+    r"regie|regisseur|inszenier|dauer|wie lange|besetzung|wer spielt|wer tritt|mitwirk|alter|ab wie viel|inhalt|worum|beschreib|untertitel|autor|von wem|verkörpert|verkoerpert|wer (ist|war) (denn |eigentlich |überhaupt |ueberhaupt )?(die|der|das)\b"
 )
 
 
@@ -146,8 +176,13 @@ class HybridEngine:
         self._inner = inner
         self._retriever = retriever
         self._llm = llm
+        self._pending = None  # offenes Angebot nach einer leeren Antwort (gilt einen Zug)
+        self.last_offer = None
+        self.offers_enabled = True  # in der Vergleichsansicht aus (keine Sitzung)
 
     def reset(self):
+        self._pending = None
+        self.last_offer = None
         return self._inner.reset()
 
     def _intro(self, question, count, complete):
@@ -158,8 +193,11 @@ class HybridEngine:
             raw = ""
         return raw if intro_ok(raw, count) else fallback_intro(count, complete)
 
-    def chat(self, question: str):
-        response = self._chat(question)
+    def chat(self, question: str, offer_id: str | None = None):
+        self.last_offer = None
+        response = self._chat(question, offer_id)
+        if self._pending:
+            self.last_offer = {"id": self._pending["id"], "label": self._pending["label"]}
         if isinstance(response, _HybridResponse):
             self._remember(question, response.response)
         return response
@@ -177,32 +215,109 @@ class HybridEngine:
         except Exception:
             pass
 
-    def _chat(self, question: str):
+    def _alternative_text(self, plan) -> str:
+        """Nach einer leeren Antwort: Alternative zeigen (bis 3 Treffer) oder EIN Angebot merken (ab 4)."""
+        if plan.get("later") or plan.get("other_events"):
+            return ""  # die leere Antwort zeigt schon naechste Termine
+        alt = find_alternative(self._retriever._select_c, plan["rules"], plan["production"])
+        if not alt:
+            return ""
+        if alt["mode"] == "direct":
+            from src.render import _row
+
+            self._retriever.last_filter["alternative"] = alt["relax"]
+            return f"\n\n{alt['lead']}\n" + "\n".join(_row(n, False, True) for n in alt["nodes"])
+        if not self.offers_enabled:
+            return ""  # Vergleichsansicht ohne Sitzung: keine Rueckfrage
+        self._pending = {"id": alt["id"], "label": alt["label"], "rules": alt["rules"], "production": alt["production"]}
+        self._retriever.last_filter["alternative"] = alt["relax"]
+        return f"\n\n{alt['question']}"
+
+    def _week_end_offer(self, question: str, plan) -> str:
+        """Sonntags 'diese Woche': die Woche endet heute. EIN Angebot fuer die kommende Woche (nur mit Sitzung)."""
+        today = _today()
+        if today.weekday() != 6 or not self.offers_enabled or not re.search(r"(diese|dieser) woche", question.lower()):
+            return ""
+        from datetime import timedelta
+
+        monday = today + timedelta(days=1)
+        rules = {**plan["rules"], "date_from": monday.isoformat(), "date_to": (monday + timedelta(days=6)).isoformat()}
+        count = len(self._retriever._select_c({**rules, "production": (self._retriever.last_filter or {}).get("production")}))
+        if not count:
+            return ""
+        offer_id = "offer_" + uuid.uuid4().hex[:4]
+        self._pending = {"id": offer_id, "label": f"Kommende Woche zeigen ({count} Termine)", "rules": rules,
+                         "production": (self._retriever.last_filter or {}).get("production")}
+        return f"\n\nHeute ist Sonntag, die Woche endet heute. Soll ich die kommende Woche zeigen? ({count} Termine)"
+
+    def _run_offer(self, pending):
+        from llama_index.core.schema import NodeWithScore
+
+        retriever = self._retriever
+        plan = retriever.plan_for_rules(pending["rules"], pending["production"])
+        shown = plan["shown"]
+        rules = plan["rules"]
+        intro = list_intro(
+            rules, pending["production"], plan["total"], len(shown), plan["complete"], _today(), len(retriever._houses),
+            event_houses=[n.metadata["house"] for n in shown],
+        )
+        text = intro + "\n\n" + render_events(
+            shown, plan["total"], plan["complete"],
+            day_in_intro=bool(rules.get("date_explicit") and rules.get("date_from") == rules.get("date_to")),
+        )
+        retriever.last_filter["rendered"] = "angebot"
+        return _HybridResponse(text, [NodeWithScore(node=n, score=1.0) for n in shown])
+
+    def _chat(self, question: str, offer_id: str | None = None):
         from llama_index.core import QueryBundle
 
         retriever = self._retriever
+        pending, self._pending = self._pending, None  # ein Angebot gilt nur fuer den naechsten Zug
+        if pending:
+            reply = None if offer_id else classify_reply(question)
+            if (offer_id and offer_id == pending["id"]) or reply == "yes":
+                return self._run_offer(pending)
+            if reply == "no":
+                retriever.last_plan = None
+                retriever.last_filter = {"variant": "C3", "rendered": "angebot_abgelehnt"}
+                return _HybridResponse("Alles klar. Frag mich gern nach einem anderen Termin, Haus oder Stück.", [])
         nodes = retriever.retrieve(QueryBundle(question))
         plan = retriever.last_plan
         if plan and plan.get("kind") == "not_covered":
             retriever.last_filter["rendered"] = "nicht_erfasst"
             return _HybridResponse(render_not_covered(plan["label"], plan["houses"]), nodes)
+        if plan and plan.get("kind") == "house_info":
+            retriever.last_filter["rendered"] = "haus_info"
+            return _HybridResponse(plan["text"], nodes)
+        if plan and plan.get("kind") == "no_house":
+            retriever.last_filter["rendered"] = "kein_haus"
+            return _HybridResponse(render_no_house(plan["label"], plan["houses"]), nodes)
+        if plan and plan.get("kind") == "no_data":
+            retriever.last_filter["rendered"] = "keine_daten"
+            return _HybridResponse(render_no_data(plan["label"], plan["houses"]), nodes)
+        if plan and plan.get("kind") == "count":
+            retriever.last_filter["rendered"] = "zaehlung"
+            return _HybridResponse(render_count(plan, _today(), len(retriever._houses)), nodes)
         if plan and plan.get("kind") == "out_of_scope":
             retriever.last_filter["rendered"] = "ausserhalb"
             return _HybridResponse(render_out_of_scope(plan["houses"]), nodes)
         if plan and plan.get("kind") == "past":
             retriever.last_filter["rendered"] = "vergangenheit"
             return _HybridResponse(render_past(plan["date_from"], plan["earliest"]), nodes)
-        if plan and plan.get("kind") == "events" and plan["shown"] and not ATTRIBUTE_QUESTION.search(question.lower()) and (plan["complete"] or plan["limited"]):
+        if plan and plan.get("kind") == "events" and plan["shown"] and not ATTRIBUTE_QUESTION.search(question.lower()) and (plan["complete"] or plan["limited"] or (SIMPLE_HOUSE_QUESTION.match(question) and plan["rules"].get("houses") and not plan["rules"].get("production"))):
             shown = plan["shown"]
             intro = availability_intro(question, shown) or list_intro(
                 plan["rules"], retriever.last_filter.get("production"), plan["total"], len(shown), plan["complete"],
                 _today(), len(retriever._houses),
+                event_houses=[n.metadata["house"] for n in shown],
             )
             text = intro + "\n\n" + render_events(
                 shown, plan["total"], plan["complete"],
                 day_in_intro=bool(plan["rules"].get("date_explicit") and plan["rules"].get("date_from") == plan["rules"].get("date_to")),
             )
             retriever.last_filter["rendered"] = True
+            text = past_note(plan["rules"], _today(), retriever._rules.earliest) + text
+            text += self._week_end_offer(question, plan)
             return _HybridResponse(text, nodes)
         production = (retriever.last_filter or {}).get("production")
         asked = asked_attributes(question)
@@ -215,8 +330,15 @@ class HybridEngine:
         if plan and plan.get("kind") == "empty" and not ATTRIBUTE_QUESTION.search(question.lower()):
             retriever.last_filter["rendered"] = "leer"
             text = render_empty(plan["rules"], plan["production"], plan["later"], plan["other_events"], len(retriever._houses))
+            text += self._alternative_text(plan)
+            text = past_note(plan["rules"], _today(), retriever._rules.earliest) + text
             return _HybridResponse(text, nodes)
-        return self._inner.chat(question)
+        response = self._inner.chat(question)
+        try:
+            response.response = clean_model_answer(response.response)
+        except Exception:
+            pass
+        return response
 
 
 _PRODUCTION_CACHE: list = []

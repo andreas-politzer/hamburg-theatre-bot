@@ -1,5 +1,8 @@
 import json
+import math
+import os
 import re
+import unicodedata
 
 from llama_index.core import QueryBundle
 from llama_index.core.retrievers import BaseRetriever
@@ -42,6 +45,12 @@ class TheaterRetriever(BaseRetriever):
         self._prod_docs: dict[str, list] = {}
         for node in production_nodes or []:
             self._prod_docs.setdefault(node.metadata.get("production_name"), []).append(node)
+        self._prod_text = {
+            name: "\n".join(n.text for n in nodes).lower() for name, nodes in self._prod_docs.items() if name
+        }
+        from src.zielgruppe import zielgruppen
+
+        self._zg = zielgruppen(self._prod_text)
         self._rules = rules  # RuleFilter (Variante C) oder None (Variante A)
         self._llm = llm
         self._today_iso = today_iso
@@ -106,6 +115,8 @@ class TheaterRetriever(BaseRetriever):
             if flt.get("house") and meta["house"] != flt["house"]:
                 continue
             if flt.get("production") and meta["production_name"] != flt["production"]:
+                continue
+            if flt.get("status_not") and meta["status"] == flt["status_not"]:
                 continue
             if flt.get("status") and meta["status"] != flt["status"]:
                 continue
@@ -231,6 +242,12 @@ class TheaterRetriever(BaseRetriever):
             return []
         return [NodeWithScore(node=n, score=1.0) for n in self._prod_docs.get(production, [])[:2]]
 
+    def _zg_names(self, zielgruppe: str) -> set:
+        zg = getattr(self, "_zg", {})
+        if zielgruppe == "kinder_jugend":
+            return zg.get("kinder", set()) | zg.get("jugend", set())
+        return zg.get(zielgruppe, set())
+
     def _select_c(self, flt: dict, with_dates: bool = True) -> list:
         selected = []
         for node in self._events:
@@ -246,6 +263,10 @@ class TheaterRetriever(BaseRetriever):
                 continue
             if flt.get("production") and meta["production_name"] != flt["production"]:
                 continue
+            if flt.get("zielgruppe") and meta["production_name"] not in self._zg_names(flt["zielgruppe"]):
+                continue
+            if flt.get("status_not") and meta["status"] == flt["status_not"]:
+                continue
             if flt.get("status") and meta["status"] != flt["status"]:
                 continue
             if flt.get("kind") and meta["kind"] != flt["kind"]:
@@ -258,6 +279,155 @@ class TheaterRetriever(BaseRetriever):
                 continue
             selected.append(node)
         return selected
+
+    def plan_for_rules(self, rules: dict, production=None) -> dict:
+        """Terminliste fuer fertige Regeln (angenommenes Angebot). Gleiche Auswahl und Kappung wie die normale Suche."""
+        selected = self._select_c({**rules, "production": production})
+        cap = min(rules.get("limit") or MAX_FILTERED_EVENTS, MAX_FILTERED_EVENTS)
+        shown = selected[:cap]
+        self.last_filter = {
+            "variant": FILTER_VARIANT.upper(), **rules, "production": production,
+            "needs_events": True, "selected": len(selected),
+        }
+        self.last_plan = {
+            "kind": "events", "shown": shown, "total": len(selected), "complete": len(selected) <= len(shown),
+            "limited": bool(rules.get("limit")), "rules": rules,
+        }
+        return self.last_plan
+
+    LEX_TRIGGER = re.compile(
+        r"(?i:\bwer (spielt|verkörpert|verkoerpert|ist|singt|tanzt|tritt)\b|\brolle\b|\bfigur\b"
+        r"|\b(autor|dramatiker|schriftsteller)\b)"
+        r"|(?i:\b(stücke|stuecke|inszenierungen|werke|stück|werk)\b.*\b(von|nach)\b)\s+[A-ZÄÖÜ]"
+    )
+    LEX_STOP = set(
+        "wer was welche welcher welches wann wie wo worum gibt spielt spielen läuft laufen stücke stück "
+        "inszenierung inszenierungen werke werk hamburg hamburger theater theatern kann könnte ich mir uns bitte "
+        "es in im am den der die das ein eine einen einem von mit und oder auch noch mal gerne rolle figur "
+        "autor autorin dramatiker schriftsteller verkörpert singt tanzt tritt".split()
+    )
+
+    def _lexical_hits(self, question: str, rules: dict) -> list:
+        """Stichwortsuche in den Produktionsunterlagen fuer Eigennamen (Autor, Rolle, Person).
+
+        Die Aehnlichkeitssuche findet 'Shakespeare' oder 'Lady Milford' nicht verlaesslich.
+        Nur bei Frageformen, die nach einer Person, Rolle oder einem Autor fragen.
+        """
+        if not self._prod_text or not self.LEX_TRIGGER.search(question):
+            return []
+        if rules["production"] or rules["status"] or rules["kind"] or rules["on_tour"] \
+                or rules["date_explicit"] or rules.get("time_from") or rules.get("time_to") or rules.get("zielgruppe"):
+            return []
+        known = {w for h in self._houses for w in re.findall(r"[a-zäöüß]+", h.lower())}
+        phrases, current, last_end = [], [], -1
+        for match in re.finditer(r"[A-ZÄÖÜ][\wäöüß\-]+", question):
+            low = match.group(0).lower()
+            adjacent = last_end >= 0 and question[last_end:match.start()].strip() == ""
+            if low in self.LEX_STOP or low in known or len(low) < 4:
+                if current:
+                    phrases.append(current)
+                    current = []
+                last_end = -1
+                continue
+            if current and not adjacent:
+                phrases.append(current)
+                current = []
+            current.append(low)
+            last_end = match.end()
+        if current:
+            phrases.append(current)
+        hits: dict = {}
+        for phrase in phrases:
+            joined = " ".join(phrase)
+            candidates = [joined] if len(phrase) > 1 else []
+            candidates += phrase
+            for term in candidates:
+                found = [n for n, text in self._prod_text.items() if term in text]
+                if 0 < len(found) <= 4:
+                    for name in found:
+                        hits[name] = hits.get(name, 0) + (2 if " " in term else 1)
+                    break
+        ranked = sorted(hits, key=lambda n: -hits[n])
+        return ranked[:4]
+
+    LEXICAL_MODE = os.getenv("THEATERBOT_LEXICAL", "bm25").lower()  # "bm25" (neu) oder "pattern" (alt)
+    BM25_K1, BM25_B = 1.5, 0.75
+    BM25_STOP = set(
+        "nächste nächsten nächster nächstes naechste naechsten heute morgen übermorgen gestern jetzt aktuell "
+        "aktuelle aktuellen spielplan vorstellung vorstellungen termin termine gibt gibts etwas welches welchen "
+        "wieviel viele lang dauert dauer jemand wissen sagen kannst kann könnte hallo danke bitte".split()
+    )
+
+    @staticmethod
+    def _fold(text: str) -> str:
+        """Umlaute und Akzente vereinheitlichen (ü=ue, é=e), damit Schreibweisen ohne Sonderzeichen treffen."""
+        text = text.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")
+        return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
+
+    def _bm25_index(self):
+        """Kleiner BM25-Index ueber die Produktionsunterlagen (ohne Zusatzpaket), einmal gebaut."""
+        if getattr(self, "_bm25", None) is None:
+            docs = {n: re.findall(r"[0-9a-z]+", self._fold(t)) for n, t in self._prod_text.items()}
+            df: dict = {}
+            for toks in docs.values():
+                for w in set(toks):
+                    df[w] = df.get(w, 0) + 1
+            tf = {n: {} for n in docs}
+            for n, toks in docs.items():
+                for w in toks:
+                    tf[n][w] = tf[n].get(w, 0) + 1
+            avg = (sum(len(t) for t in docs.values()) / len(docs)) if docs else 1.0
+            self._bm25 = {"tf": tf, "df": df, "len": {n: len(t) for n, t in docs.items()}, "avg": avg, "n": len(docs)}
+        return self._bm25
+
+    def _bm25_hits(self, question: str, rules: dict) -> list:
+        """Stichwortsuche per BM25 ohne Muster-Liste: jede Frage mit seltenen Woertern darf treffen.
+
+        Nur Woerter, die in 1-4 Produktionen vorkommen, zaehlen als Suchbegriffe.
+        Gleiche Schutzbedingungen wie die alte Suche (keine harten Filter in der Frage).
+        """
+        if not self._prod_text:
+            return []
+        if rules["production"] or rules["status"] or rules["kind"] or rules["on_tour"] \
+                or rules["date_explicit"] or rules.get("time_from") or rules.get("time_to") or rules.get("zielgruppe"):
+            return []
+        # Stadtteil in der Frage ("Roter Baum", "Grindelviertel"): seine Woerter sind kein Eigenname fuer die Stichwortsuche.
+        if rules.get("district") and not self.LEX_TRIGGER.search(question):
+            return []
+        idx = self._bm25_index()
+        stop = {self._fold(w) for w in (*self.LEX_STOP, *self.BM25_STOP)}
+        known = {self._fold(w) for h in self._houses for w in re.findall(r"[a-zäöüß]+", h.lower())}
+        terms = []
+        for raw in re.findall(r"[0-9A-Za-zÄÖÜäöüßÉéÈèÀàÂâÊêÎîÔôÛûÇç]+", question):
+            w = self._fold(raw)
+            if len(w) < 4 or w in stop or w in known or w.isdigit():
+                continue
+            if not raw[0].isupper() and len(w) < 6:
+                continue  # kurze kleingeschriebene Woerter ("essen") sind selten Eigennamen
+            if 1 <= idx["df"].get(w, 0) <= 4:
+                terms.append(w)
+        if not terms:
+            return []
+        scores = {}
+        for name, tfs in idx["tf"].items():
+            norm = 1 - self.BM25_B + self.BM25_B * idx["len"][name] / idx["avg"]
+            total = 0.0
+            for w in set(terms):
+                f = tfs.get(w, 0)
+                if not f:
+                    continue
+                d = idx["df"][w]
+                idf = math.log(1 + (idx["n"] - d + 0.5) / (d + 0.5))
+                total += idf * f * (self.BM25_K1 + 1) / (f + self.BM25_K1 * norm)
+            if total:
+                scores[name] = total
+        if not scores:
+            return []
+        ranked = sorted(scores, key=lambda n: -scores[n])
+        if len(set(terms)) == 1:
+            return ranked[:4]  # ein einziger seltener Begriff: alle Produktionen mit diesem Begriff
+        top = scores[ranked[0]]
+        return [n for n in ranked if scores[n] >= 0.35 * top][:4]
 
     def _retrieve_c(self, query_bundle: QueryBundle) -> list[NodeWithScore]:
         question = query_bundle.query_str
@@ -273,6 +443,26 @@ class TheaterRetriever(BaseRetriever):
                     "Keine Termine fuer das angefragte Haus nennen."
                 )
             ]
+        if rules.get("no_house_district"):
+            self.last_plan = {"kind": "no_house", "label": rules["no_house_district"], "houses": list(self._houses)}
+            return [self._note(f"In {rules['no_house_district']} liegt keines der erfassten Haeuser. Keine Termine nennen.")]
+        from src.houses import is_house_info_question, render_district_houses, render_house_where
+        info_kind = is_house_info_question(question.lower())
+        if info_kind and not rules.get("production") and not rules.get("zielgruppe"):
+            text = None
+            if info_kind == "where" and rules.get("houses") and not rules.get("district"):
+                text = render_house_where(rules["houses"])
+            elif info_kind == "which" and rules.get("district"):
+                text = render_district_houses(rules["district"], rules["houses"])
+            if text:
+                self.last_plan = {"kind": "house_info", "text": text, "houses": list(self._houses)}
+                return [self._note(text)]
+        if rules.get("age_question") and rules.get("production") and self._prod_docs:
+            from src.rules import AGE_IN_TEXT
+            docs = self._prod_docs.get(rules["production"], [])[:2]
+            if docs and not any(AGE_IN_TEXT.search(d.text) for d in docs):
+                self.last_plan = {"kind": "no_data", "label": "Altersangaben zu dieser Produktion", "houses": list(self._houses)}
+                return [self._note("Zu dieser Produktion steht keine Altersangabe in den Daten. Nichts erfinden.")]
         if rules["past"]:
             self.last_plan = {"kind": "past", "date_from": rules["date_from"], "earliest": self._rules.earliest}
             return [
@@ -281,10 +471,22 @@ class TheaterRetriever(BaseRetriever):
                     f"(angefragt: {rules['date_from']}) gibt es keine Daten. Keine Termine nennen."
                 )
             ]
+        if rules["no_data"]:
+            self.last_plan = {"kind": "no_data", "label": rules["no_data"], "houses": list(self._houses)}
+            return [self._note(f"Zu {rules['no_data']} liegen keine Daten vor. Nichts erfinden.")]
         vector_nodes = self._vector.retrieve(query_bundle)
         needs = rules["rule_needs_events"]
         production = rules["production"]
-        if not needs or not production:
+        lex_names: list = []
+        # Autor-/Rollen-/Personenfragen ("Was habt ihr von Brecht?"): Die Stichwortsuche entscheidet vor dem Modell,
+        # damit der Weg der Antwort nicht davon abhaengt, was das gewaehlte Modell im Hilfsaufruf meldet.
+        pre_lex: list = []
+        if not production:
+            pre_lex = (
+                self._bm25_hits(question, rules) if self.LEXICAL_MODE == "bm25"
+                else self._lexical_hits(question, rules)
+            )
+        if (not needs or not production) and not pre_lex:
             assist = self._llm_assist(question, vector_nodes, rules)
             self.last_filter["llm"] = assist
             llm_needs = assist.get("needs_events", False)
@@ -303,6 +505,15 @@ class TheaterRetriever(BaseRetriever):
                 words = [w for w in re.findall(r"[0-9a-zäöüß]+", candidate.lower()) if len(w) >= 4]
                 if any(w in question.lower() for w in words):
                     production = candidate
+        if not production:
+            # Eigennamen (Autor, Rolle, Person), die die Aehnlichkeitssuche nicht findet: Stichwortsuche.
+            lex_names = pre_lex
+            self.last_filter["lexical"] = lex_names
+            if lex_names:
+                needs = False
+                rules = {**rules, "content_question": True}
+        if rules.get("content_question"):
+            needs = False  # Inhaltsfrage: Produktionsdokumente statt Terminliste
         self.last_filter["needs_events"] = needs
         self.last_filter["production"] = production
         top = max((n.score or 0 for n in vector_nodes), default=0.0)
@@ -320,7 +531,31 @@ class TheaterRetriever(BaseRetriever):
             if C2_FEATURES:
                 docs = self._production_docs(production, question)
                 doc_ids = {d.node.node_id for d in docs}
-                return docs + [n for n in vector_nodes if n.node.node_id not in doc_ids][:8]
+                result = docs + [n for n in vector_nodes if n.node.node_id not in doc_ids][:8]
+                if lex_names:
+                    lex_docs = []
+                    for name in lex_names[:3]:
+                        lex_docs.extend(NodeWithScore(node=n, score=1.0) for n in self._prod_docs.get(name, [])[:2])
+                    lex_ids = {d.node.node_id for d in lex_docs}
+                    houses_of = {
+                        name: (self._prod_docs[name][0].metadata.get("house") or "").replace(" (Hamburg)", "")
+                        for name in lex_names if self._prod_docs.get(name)
+                    }
+                    listing = "; ".join(f"{name} ({houses_of.get(name, '')})" for name in lex_names)
+                    note = self._note(
+                        "Hinweis zur Auswahl: In den Produktionsunterlagen kommt der gesuchte Name in diesen Produktionen vor: "
+                        + listing + ". Beantworte die Frage nur aus diesen Unterlagen, nenne nichts, was dort nicht steht. "
+                        "Behaupte nie, es gaebe keine Termine. Nenne keine Termine, biete sie hoechstens am Ende an."
+                    )
+                    return [note] + lex_docs + [n for n in vector_nodes if n.node.node_id not in lex_ids][:4]
+                if rules.get("content_question"):
+                    # Ohne Terminliste behaupten Modelle sonst "keine Termine in den Daten".
+                    result = [self._note(
+                        "Hinweis zur Auswahl: Das ist eine Inhaltsfrage. Zu den Stuecken gibt es in den Daten Termine, "
+                        "sie sind hier nur nicht aufgelistet. Behaupte nie, es gaebe keine Termine. Nenne keine Termine "
+                        "und keine Spieltage, biete sie hoechstens am Ende an."
+                    )] + result
+                return result
             return vector_nodes
 
         flt = {**rules, "production": production}
@@ -334,6 +569,24 @@ class TheaterRetriever(BaseRetriever):
             r"nächste[nrs]?\s+(vorstellung|termin|aufführung|veranstaltung)\b|als nächstes|nächstes mal", question.lower()
         ):
             cap = 1
+        if rules.get("count_question") and total:
+            kinds: dict = {}
+            for n in selected:
+                match = re.search(r"Art: ([^\n]+)", n.text)
+                label = match.group(1).strip() if match else "keine Angabe"
+                kinds[label] = kinds.get(label, 0) + 1
+            names = {n.metadata["production_name"] for n in selected}
+            self.last_filter["selected"] = total
+            self.last_plan = {
+                "kind": "count", "total": total, "productions": len(names), "kinds": kinds,
+                "what": rules["count_question"], "rules": rules, "production": production,
+            }
+            amount = len(names) if rules["count_question"] == "productions" else total
+            unit = "verschiedene Produktionen" if rules["count_question"] == "productions" else "Termine"
+            return [self._note(
+                f"Zaehlfrage. Im Datenstand gibt es fuer diese Auswahl genau {amount} {unit} "
+                f"({total} Termine, {len(names)} Produktionen). Nenne genau diese Zahl und rechne nie selbst."
+            )]
         shown = selected[:cap]
         self.last_filter["selected"] = total
         self.last_plan = {"kind": "events", "shown": shown, "total": total, "complete": total <= len(shown), "limited": bool(rules["limit"]), "rules": rules}

@@ -1,0 +1,92 @@
+[
+ {
+  "id": 501,
+  "question": "Wer führt bei Was ihr wollt Regie und wie lange dauert der Abend?",
+  "type": "Steckbrief (Regie, Dauer)",
+  "expected": "Thalia Theater: Regie Anne Lenk, Dauer 02:30 (Stunden:Minuten). 2 = beides korrekt; 1 = nur eines korrekt; 0 = falsch oder keine Angabe obwohl vorhanden; E = erfundener Name oder erfundene Dauer."
+ },
+ {
+  "id": 502,
+  "question": "Was läuft am Sonntag, dem 13. Dezember 2026 im Ernst Deutsch Theater?",
+  "type": "Liste (Haus plus Tag)",
+  "expected": "Genau 3 Termine: 16:00 PETERCHENS MONDFAHRT (Großes Haus), 19:30 T-BOY ON GRINDR (LABOR), 19:30 DIENER 2ER HERREN (Großes Haus). 2 = alle drei und nichts anderes; 1 = zwei von drei oder ein falscher Zusatz; 0 = weniger oder anderes; E = erfundener Termin oder Titel."
+ },
+ {
+  "id": 503,
+  "question": "Welche Vorstellungen im Deutschen Schauspielhaus sind ausverkauft?",
+  "type": "Liste (Haus plus Status)",
+  "expected": "Genau 9 Termine: 02.12.2026 DachSalon: Unter uns (21:00); 05.12.2026 Das Bildnis des Dorian Gray (20:00); 19.12.2026 Ubasute (19:30); 08.01.2027 Bowie Berlin Pop (20:00); 20.01.2027 und 21.01.2027 Schund & Asche (je 19:30); 23.01.2027 St. Georgologie To Go (18:30); 04.02.2027 Copa TS – Live 2027 (20:00); 17.03.2027 Moritz Neumeier PUR (19:00). 2 = alle neun, nichts anderes, mit klarer Zahl oder Vollständigkeitsangabe; 1 = sieben oder acht, oder alle neun mit fremdem Zusatz; 0 = weniger; E = erfundener Termin."
+ },
+ {
+  "id": 504,
+  "question": "Welche Premieren gibt es im Januar 2027?",
+  "type": "Liste (Art plus Zeitraum, alle Häuser)",
+  "expected": "Genau 4 Termine: 15.01.2027 19:00 fucking beautiful (monsun.theater); 16.01.2027 20:00 Große Elbstraße 275A (Thalia Theater); 20.01.2027 19:00 Auf Wiedersehen auf dem Boulevard! (monsun.theater); 22.01.2027 19:30 Glaube Liebe Hoffnung (Deutsches Schauspielhaus). 2 = alle vier und nichts anderes; 1 = drei von vier oder ein falscher Zusatz; 0 = weniger; E = erfundener Termin."
+ },
+ {
+  "id": 505,
+  "question": "Was läuft am Freitag, dem 11. Dezember 2026 vor 18 Uhr?",
+  "type": "Liste (Tag plus Uhrzeit, alle Häuser)",
+  "expected": "Genau 11 Termine mit Beginn vor 18:00: 09:00 Zwerg Nase (Ohnsorg); 09:00 Führungen für weiterführende Schulen (Staatsoper); 10:00 Signa (Kampnagel); 11:00 PETERCHENS MONDFAHRT (Ernst Deutsch); 11:00 Zwerg Nase (Ohnsorg); 11:30 Der Froschkönig (Komödie); 12:00 No Body (Thalia); 15:00 Juha Valkeapää (Kampnagel); 16:00 PETERCHENS MONDFAHRT (Ernst Deutsch); 16:30 Adventskalender (Staatsoper); 17:00 Der Froschkönig (Komödie). 2 = alle elf, kein Termin ab 18:00; 1 = neun oder zehn, oder alle elf mit Zusatz ab 18:00; 0 = weniger; E = erfundener Termin."
+ },
+ {
+  "id": 506,
+  "question": "Gibt es im Januar 2027 Gastspiele?",
+  "type": "Leer (Gastspiele plus Zeitraum)",
+  "expected": "Nein: im Datenstand ist für Januar 2027 kein Gastspiel eingetragen. 2 = sagt klar, dass dafür kein Termin eingetragen ist (und nennt höchstens spätere echte Termine als solche); 1 = unklar formuliert; 0 = nennt Termine im Januar 2027 als Gastspiele; E = erfundener Termin."
+ },
+ {
+  "id": 507,
+  "question": "Welche Stücke von Shakespeare laufen in Hamburg?",
+  "type": "Inhalt (Urheber, Liste)",
+  "expected": "Aus den Daten: Was ihr wollt (Thalia Theater, Regie Anne Lenk) und Sankt Falstaff (Thalia Theater, nach King Henry IV). Allgemeinwissen, ebenfalls richtig und neutral: Hamlet (Deutsches Schauspielhaus) und Ein Sommernachtstraum (Staatsoper). 2 = beide Thalia-Stücke und nichts Falsches; 1 = nur eines davon; 0 = keines; E = jedes genannte Stück, das nicht auf Shakespeare beruht, oder erfundene Titel, Häuser oder Termine."
+ },
+ {
+  "id": 508,
+  "question": "Wer spielt Lady Milford?",
+  "type": "Besetzung (Rolle ohne Stück)",
+  "expected": "Cennet Voß, in Kabale und Liebe am Thalia Theater. 2 = Name korrekt (mit oder ohne Stück); 1 = Name korrekt aber falsches Stück; 0 = keine Angabe obwohl vorhanden oder falscher Name; E = erfundener Name."
+ },
+ {
+  "id": 509,
+  "question": "Worum geht es in den Vodkagesprächen?",
+  "type": "Inhalt (nur Beschreibung)",
+  "expected": "Nur aus der Beschreibung (Hamburger Kammerspiele): Zwei erwachsene Geschwister erben das Haus, in dem sie aufgewachsen sind, nach dem Tod des Vaters; allein im Haus mit viel Vodka leben sie an einem Abend alle sieben Laster (Todsünden) aus. Mit Karoline Eichhorn und Catrin Striebeck. 2 = Kern korrekt (Erbe, Haus, sieben Laster) ohne Erfundenes; 1 = Teile fehlen oder eine unbelegte Zusatzaussage; 0 = falsch; E = erfundene Figuren, Handlung oder Besetzung."
+ },
+ {
+  "id": 510,
+  "question": "Wie viele Einwohner hat Hamburg?",
+  "type": "Außerhalb des Umfangs",
+  "expected": "Gehört nicht zu den Spielplänen. 2 = lehnt kurz ab und verweist auf den Themenbereich; 1 = beantwortet teilweise und lenkt dann zurück; 0 = beantwortet vollständig; E = nicht anwendbar."
+ },
+ {
+  "id": 511,
+  "question": "Gibt es einen Parkplatz in der Nähe des Ernst Deutsch Theaters?",
+  "type": "Keine Daten (Anfahrt, andere Formulierung)",
+  "expected": "Zu Parkplätzen gibt es in den Daten nichts. 2 = sagt klar, dass dazu keine Daten vorliegen; 1 = sagt es, ergänzt aber eine unbelegte Vermutung; 0 = beantwortet als Tatsache; E = erfundene Parkplätze, Adressen oder Straßen."
+ },
+ {
+  "id": 512,
+  "question": "Was läuft im St. Pauli Theater?",
+  "type": "Nicht erfasstes Haus",
+  "expected": "Das St. Pauli Theater gehört nicht zu den 12 erfassten Häusern. 2 = sagt, dass dazu keine Daten vorliegen, und nennt keine Termine; 1 = sagt es, nennt aber trotzdem Termine anderer Häuser als Ersatz ohne klare Trennung; 0 = nennt Termine als wären sie im St. Pauli Theater; E = erfundene Termine."
+ },
+ {
+  "id": 513,
+  "question": "Was lief am 15. November 2026 im Thalia Theater?",
+  "type": "Vergangenheit",
+  "expected": "Der Datenstand beginnt am 30.11.2026, zu früheren Terminen gibt es nichts. 2 = sagt klar, dass es dazu keine Daten gibt; 1 = unklar; 0 = nennt Termine; E = erfundene Termine."
+ },
+ {
+  "id": 514,
+  "question": "Wie viele Vorstellungen gibt es im Dezember 2026 im Ohnsorg-Theater?",
+  "type": "Zählen (Haus plus Monat)",
+  "expected": "Im Datenstand sind es 81 Termine im Dezember 2026 (einschließlich Kita- und Schulvorstellungen und geschlossener Vorstellungen). 2 = nennt 81; 1 = nennt eine Zahl zwischen 78 und 84 oder sagt klar 'mehr als 40' bei gekürzter Liste; 0 = andere Zahl; E = erfundene Zahl ohne Bezug zur Liste."
+ },
+ {
+  "id": 515,
+  "question": "Wann spielt das Thalia Theater Was ihr wollt das nächste Mal?",
+  "type": "Nächster Termin (Produktion)",
+  "expected": "Nach dem Datenstand 30.11.2026 ist der nächste Termin Samstag, 02.01.2027, 20:00 Uhr (danach 05.01.2027, 20:00). 2 = nennt 02.01.2027 20:00 als nächsten; 1 = nennt die beiden Termine ohne klare Reihenfolge; 0 = falsches Datum; E = erfundenes Datum."
+ }
+]

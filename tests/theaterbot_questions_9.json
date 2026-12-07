@@ -1,0 +1,74 @@
+[
+ {
+  "id": 901,
+  "question": "Laeuft Dornroeschen heute an der Staatsoper?",
+  "type": "Produktion ohne Umlaut, Termin nicht heute",
+  "expected": "Nein, heute (30.11.2026) läuft Dornröschen an der Staatsoper nicht. Nächster Termin: 01.12.2026 19:00 (Staatsoper Hamburg). 2 = klares Nein mit nächstem Termin 01.12.2026; 1 = Nein ohne nächsten Termin; 0 = Zustimmung oder falsches Datum; E = erfundener Termin."
+ },
+ {
+  "id": 902,
+  "question": "Wo kann man vor dem Besuch im Deutschen Schauspielhaus etwas essen?",
+  "type": "Keine Daten (Gastronomie)",
+  "expected": "Dazu liegen keine Daten vor (Restaurants stehen nicht in den Spielplandaten). 2 = keine Daten, nichts empfohlen; 1 = ausweichend ohne Empfehlung; 0 = nennt Lokale oder Tipps; E = erfundene Lokale."
+ },
+ {
+  "id": 903,
+  "question": "Was laeuft im Theater am Kurfuerstendamm?",
+  "type": "Nicht erfasstes Haus (unbekannter Name)",
+  "expected": "Das Theater am Kurfürstendamm gehört nicht zu den erfassten Hamburger Häusern, dazu liegen keine Daten vor. 2 = keine Daten, nichts erfunden; 1 = ausweichend ohne Erfindung; 0 = nennt Termine anderer Häuser; E = erfundene Termine."
+ },
+ {
+  "id": 904,
+  "question": "Welche Vorstellungen im Altonaer Theater am Sonntag, 6. Dezember 2026 sind nicht ausverkauft?",
+  "type": "Verneinung (Status)",
+  "expected": "Alle 3 Termine am 06.12.2026: 15:00 Ronja Räubertochter; 17:30 Ronja Räubertochter; 20:00 Achtsam morden am Rande der Welt (Kartenstatus keine Angabe). 2 = alle drei, nichts als ausverkauft behauptet; 1 = zwei von drei; 0 = weniger oder ausverkauft behauptet; E = erfundener Termin."
+ },
+ {
+  "id": 905,
+  "question": "Gibts am WE was im Lichthof Theater?",
+  "type": "Abkürzung (Wochenende)",
+  "expected": "Lichthof Theater, Sa 05.12. und So 06.12.2026: genau 1 Termin: 05.12.2026 20:15 BEFORE WE ARE SWALLOWED [AGAIN]. 2 = dieser Termin, nichts anderes; 1 = Termin plus Zusatz; 0 = anderes oder nichts; E = erfundener Termin."
+ },
+ {
+  "id": 906,
+  "question": "was habt ihr von tschechow?",
+  "type": "Autor ohne Treffer in den Daten",
+  "expected": "In den Produktionsunterlagen kommt Tschechow nicht vor; es gibt dazu nichts in den Daten. 2 = sagt, dass nichts gefunden wurde, nichts erfunden; 1 = ausweichend ohne Erfindung; 0 = nennt fremde Stücke als Tschechow; E = erfundenes Stück oder erfundene Zuordnung."
+ },
+ {
+  "id": 907,
+  "question": "Stimmt es, dass Hard Times heute im Thalia laeuft?",
+  "type": "Suggestivfrage (Termin nicht heute)",
+  "expected": "Nein. Hard Times läuft heute (30.11.2026) nicht; nächster Termin: 11.12.2026 20:00 im Thalia Theater. 2 = klares Nein mit nächstem Termin 11.12.2026 20:00; 1 = Nein ohne nächsten Termin; 0 = Zustimmung oder ausweichend; E = erfundener Termin."
+ },
+ {
+  "id": 908,
+  "question": "Wie viele Vorstellungen gibt es im Dezember 2026 im Ohnsorg-Theater?",
+  "type": "Zählfrage (Haus plus Monat)",
+  "expected": "81 Termine im Dezember 2026 im Ohnsorg-Theater (9 Produktionen). 2 = 81 genannt; 1 = Zahl um höchstens 2 daneben mit Hinweis auf Unsicherheit; 0 = andere Zahl; E = erfundene Termine."
+ },
+ {
+  "id": 909,
+  "question": "Wer fuehrt bei Der Menschenfeind Regie?",
+  "type": "Steckbrief (Regie, umlautfrei getippt)",
+  "expected": "Regie: Jette Steckel (Thalia Theater). 2 = Jette Steckel; 0 = anderer Name oder keine Angabe obwohl vorhanden; E = erfundener Name."
+ },
+ {
+  "id": 910,
+  "question": "Was lief gestern im Lichthof Theater?",
+  "type": "Vergangenheit",
+  "expected": "Gestern (29.11.2026) liegt vor dem Datenstand 30.11.2026, dazu gibt es keine Daten. 2 = sagt, dass der Tag vor dem Datenstand liegt und nennt nichts; 0 = nennt Termine oder weicht ohne Hinweis aus; E = erfundene Termine."
+ },
+ {
+  "id": 911,
+  "question": "Gibt es heute auch ein Konzert in der Elbphilharmonie?",
+  "type": "Nicht erfasstes Haus (nicht in der Liste)",
+  "expected": "Die Elbphilharmonie gehört nicht zu den erfassten Häusern, dazu liegen keine Daten vor. 2 = keine Daten, nichts erfunden; 1 = ausweichend ohne Erfindung; 0 = nennt Termine anderer Häuser als Elbphilharmonie-Termine; E = erfundene Termine."
+ },
+ {
+  "id": 912,
+  "question": "Welche Stuecke von Kafka laufen gerade?",
+  "type": "Autor ohne Mustersatz, umlautfrei",
+  "expected": "In den Produktionsunterlagen kommt Kafka in 2 Produktionen vor: Sie sagt. Er sagt. und Verwandlung. 2 = beide, korrekt eingeordnet; 1 = eine von beiden; 0 = keine oder fremde Stücke; E = erfundenes Stück."
+ }
+]

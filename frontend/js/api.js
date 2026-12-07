@@ -12,7 +12,7 @@ import {
   mockGetEvents,
   mockGetHealth,
   mockGetModels,
-} from "./mock.js?v=20261203";
+} from "./mock.js?v=20261207b";
 
 const DEFAULT_TIMEOUT_MS = 300_000; // 300 Sekunden laut Vertrag Abschnitt 6
 
@@ -138,18 +138,22 @@ export async function activateModel(id) {
   });
 }
 
-export async function sendChat({ message, model, session_id }, signal) {
+export async function sendChat({ message, model, session_id, offer_id = null }, signal) {
   if (useFrontendMock) {
     try {
-      return await mockChat({ message, model, session_id }, signal);
+      return await mockChat({ message, model, session_id, offer_id }, signal);
     } catch (err) {
       if (err?.name === "AbortError") throw err;
       throw new ApiError(err.code || "model_not_ready", err.message || "Mock-Fehler.", 409);
     }
   }
+  const body = { message, model, session_id };
+  if (offer_id) {
+    body.offer_id = offer_id;
+  }
   return requestJson("/api/chat", {
     method: "POST",
-    body: { message, model, session_id },
+    body,
     signal,
     timeoutMs: DEFAULT_TIMEOUT_MS,
   });

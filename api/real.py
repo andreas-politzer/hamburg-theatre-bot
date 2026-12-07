@@ -5,6 +5,7 @@ Blockierende Aufrufe laufen in FastAPI-Threads; ein Lock stellt sicher, dass imm
 gleichzeitig bearbeitet wird (llama-server hat einen Slot, die Engine-Zustaende sind nicht thread-sicher).
 """
 import atexit
+import contextlib
 import os
 import shutil
 import subprocess
@@ -23,20 +24,29 @@ from api.errors import ApiError
 ROOT = Path(__file__).resolve().parent.parent
 LOG_DIR = ROOT / "logs"
 DATE_PATTERN_LEN = 10
-MODEL_IDS = ("haiku", "apertus", "eurollm")
-LABELS = {"haiku": "Claude Haiku 5.5", "apertus": "Apertus 8B", "eurollm": "EuroLLM 9B"}
+LOCAL_TIMEOUT = float(os.environ.get("THEATERBOT_LOCAL_TIMEOUT", "150"))  # Sekunden, danach wird der llama-Server beendet
+CLOUD_TIMEOUT = 180.0
+LOCK_WAIT = 120.0  # so lange darf eine Anfrage auf eine andere warten
+MODEL_IDS = ("haiku", "apertus", "eurollm", "ministral")
+LABELS = {"haiku": "Claude Haiku 5.5", "apertus": "Apertus 8B", "eurollm": "EuroLLM 9B", "ministral": "Ministral 3 8B"}
 NOTES = {
     "haiku": "Referenzmodell über die Anthropic-API",
     "apertus": "Schweizer, vollständig offenes Modell",
-    "eurollm": "Europäisches Modell (4096 Token Kontext)",
+    "eurollm": "Europäisches Modell (8192 Token Kontext)",
+    "ministral": "Französisches Modell von Mistral AI (Apache 2.0)",
 }
-DETAILS = {"apertus": "Apertus-8B-Instruct-2509 (Q4_K_M)", "eurollm": "EuroLLM-9B-Instruct (Q4_K_M)"}
+DETAILS = {"apertus": "Apertus-8B-Instruct-2509 (Q4_K_M)", "eurollm": "EuroLLM-9B-Instruct (Q4_K_M)",
+           "ministral": "Ministral-3-8B-Instruct-2512 (Q4_K_M)"}
 PORT = os.getenv("LOCAL_LLM_PORT", "8080")
 LOCAL_COMMANDS = {
     "apertus": ["-hf", "jondale/Apertus-8B-Instruct-2509-GGUF:Q4_K_M", "-c", "16384", "-np", "1", "--port", PORT],
-    "eurollm": ["-hf", "lmstudio-community/EuroLLM-9B-Instruct-GGUF:Q4_K_M", "-c", "4096", "-np", "1", "--port", PORT],
+    # EuroLLM wurde mit 4096 Token Kontext trainiert; ohne YaRN kappt llama.cpp auf 4096, auch bei -c 8192.
+    "eurollm": ["-hf", "lmstudio-community/EuroLLM-9B-Instruct-GGUF:Q4_K_M", "-c", "8192", "-np", "1", "--port", PORT,
+                "--rope-scaling", "yarn", "--rope-scale", "2", "--yarn-orig-ctx", "4096"],
+    "ministral": ["-hf", "mistralai/Ministral-3-8B-Instruct-2512-GGUF:Q4_K_M", "-c", "16384", "-np", "1", "--port", PORT,
+                  "--jinja", "--no-mmproj"],
 }
-LOCAL_CONTEXT = {"apertus": 16384, "eurollm": 4096}
+LOCAL_CONTEXT = {"apertus": 16384, "eurollm": 8192, "ministral": 16384}
 SOURCES_CAP = 30
 
 
@@ -84,7 +94,7 @@ class Backend:
     def _which(served: Optional[str]) -> Optional[str]:
         if served is None:
             return None
-        return "eurollm" if "eurollm" in served else "apertus" if "apertus" in served else "unbekannt"
+        return "eurollm" if "eurollm" in served else "apertus" if "apertus" in served else "ministral" if "ministral" in served else "unbekannt"
 
     def models(self) -> list[dict]:
         served = self._which(self._probe())
@@ -278,27 +288,66 @@ class Backend:
         self.sessions[session_id] = {"model": model_id, "engine": engine}
         return session_id, engine
 
-    def ask(self, message: str, model_id: str, session_id: Optional[str], keep: bool = True) -> dict:
+    @contextlib.contextmanager
+    def _queue(self):
+        """Eine Frage nach der anderen. Wer zu lange warten muss, bekommt 503 statt ewigem Hängen."""
+        if not self.lock.acquire(timeout=LOCK_WAIT):
+            raise ApiError(503, "busy", "Ein anderes Modell antwortet noch. Bitte gleich noch einmal versuchen.")
+        try:
+            yield
+        finally:
+            self.lock.release()
+
+    def _run(self, engine, message, offer_id, keep, model_id):
+        """Fragt das Modell in einem eigenen Thread. Lokale Modelle bekommen ein Zeitlimit;
+        danach wird der llama-Server beendet, damit die haengende Anfrage das Lock freigibt."""
+        box: dict = {}
+
+        def work():
+            try:
+                if hasattr(engine, "offers_enabled"):
+                    engine.offers_enabled = keep  # Vergleichsansicht hat keine Sitzung: keine Rueckfrage
+                    box["r"] = engine.chat(message, offer_id=offer_id)
+                else:
+                    box["r"] = engine.chat(message)
+            except Exception as exc:
+                box["e"] = exc
+
+        thread = threading.Thread(target=work, daemon=True)
+        thread.start()
+        thread.join(CLOUD_TIMEOUT if model_id == "haiku" else LOCAL_TIMEOUT)
+        if thread.is_alive():
+            if model_id != "haiku":
+                self.stop_server()
+                thread.join(20)
+            raise ApiError(504, "model_timeout", f"{LABELS[model_id]} hat nach {int(LOCAL_TIMEOUT if model_id != 'haiku' else CLOUD_TIMEOUT)} Sekunden nicht geantwortet.")
+        if "e" in box:
+            raise box["e"]
+        return box["r"]
+
+    def ask(self, message: str, model_id: str, session_id: Optional[str], keep: bool = True, offer_id: Optional[str] = None) -> dict:
         if model_id not in MODEL_IDS:
             raise ApiError(400, "invalid_request", f"Unbekanntes Modell: {model_id}.")
         if not message.strip():
             raise ApiError(400, "invalid_request", "Die Frage darf nicht leer sein.")
-        with self.lock:
+        arrived = time.time()
+        with self._queue():
             if not self._ready(model_id):
                 raise ApiError(409, "model_not_ready", f"{LABELS[model_id]} ist nicht geladen.")
             start = time.time()
             try:
                 session_id, engine = self._engine_for(session_id, model_id, keep)
-                response = engine.chat(message)
+                response = self._run(engine, message, offer_id, keep, model_id)
             except ApiError:
                 raise
             except Exception as exc:  # Modell oder Server hat nicht geantwortet
                 raise ApiError(502, "model_failed", f"{LABELS[model_id]} hat nicht geantwortet ({type(exc).__name__}).")
             result = {
                 "session_id": session_id, "model": model_id, "answer": str(response),
-                "seconds": round(time.time() - start, 1), "data_snapshot": self.snapshot,
+                "seconds": round(time.time() - start, 1), "waited_s": round(start - arrived, 1), "data_snapshot": self.snapshot,
                 "filter": self._filter(engine), "search_summary": self._summary(engine),
                 "sources": self._sources(engine, response.source_nodes),
+                "offer": getattr(engine, "last_offer", None) if keep else None,
             }
             if not keep:
                 result.pop("session_id")
@@ -389,16 +438,17 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
     model: str
     session_id: Optional[str] = None
+    offer_id: Optional[str] = Field(default=None, max_length=40)
 
 
 @router.post("/chat")
 def chat(request: ChatRequest) -> dict:
-    return get_backend().ask(request.message, request.model, request.session_id)
+    return get_backend().ask(request.message, request.model, request.session_id, offer_id=request.offer_id)
 
 
 class CompareRequest(BaseModel):
     message: str = Field(min_length=1, max_length=1000)
-    models: list[str] = Field(min_length=1, max_length=3)
+    models: list[str] = Field(min_length=1, max_length=4)
 
 
 @router.post("/compare")

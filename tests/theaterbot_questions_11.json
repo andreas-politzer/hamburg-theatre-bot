@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1101,
+    "question": "Was läuft am 05.12.2026 im Ohnsorg-Theater?",
+    "type": "Liste (Haus plus Tag)",
+    "expected": "Genau 5 Termine: 11:00, 13:30, 16:00 Weihnachtsmärchen Zwerg Nase; 19:00 Altes Land; 20:00 De Ohnsorg-Wiehnachtsshow – Alle Jahre wieder. 2 = alle fünf, nichts anderes; 1 = vier oder Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1102,
+    "question": "Welche Vorstellungen gibt es im Dezember 2026 im Lichthof Theater?",
+    "type": "Liste (Haus plus Monat)",
+    "expected": "Genau 6 Termine, jeweils 20:15: 04.12. und 05.12. BEFORE WE ARE SWALLOWED [AGAIN]; 11.12. und 12.12. SI NJË GRU; 18.12. und 19.12. OBSCENE: A QUEER SEX SHOW. 2 = alle sechs; 1 = vier oder fünf; 0 = weniger oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1103,
+    "question": "was gibt es am 13.12.2026 auf Kampnagel",
+    "type": "Liste, kleingeschrieben, ohne Fragezeichen",
+    "expected": "Genau 2 Termine: 10:00 Signa; 19:30 Paneltalk: Fake News, Desinformation und die Gefahr für die Demokratie. 2 = beide, nichts anderes; 1 = einer oder Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1104,
+    "question": "Welche Vorstellungen im Ernst Deutsch Theater sind im Januar 2027 ausverkauft?",
+    "type": "Liste mit Statusfilter",
+    "expected": "Genau 3 Termine DIE OPTIMISTINNEN: 16.01., 22.01., 23.01.2027, jeweils 19:30. 2 = alle drei; 1 = ein oder zwei oder Zusatz; 0 = anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1105,
+    "question": "Wie lange dauert Arendt im Thalia Theater?",
+    "type": "Steckbrief (Dauer)",
+    "expected": "Dauer: 1 Stunde 35 Minuten (01:35). 2 = diese Dauer; 0 = andere Dauer oder keine Angabe; E = erfundene Dauer."
+  },
+  {
+    "id": 1106,
+    "question": "Wer führt bei Arendt Regie?",
+    "type": "Steckbrief (Regie)",
+    "expected": "Regie: Tom Kühnel. 2 = Tom Kühnel; 0 = anderer Name oder keine Angabe; E = erfundener Name."
+  },
+  {
+    "id": 1107,
+    "question": "Wer spielt Adolf Eichmann in Arendt?",
+    "type": "Steckbrief (Rolle)",
+    "expected": "Adolf Eichmann (und weitere): Oliver Mallison. 2 = Oliver Mallison; 0 = anderer Name oder keine Angabe; E = erfundener Name."
+  },
+  {
+    "id": 1108,
+    "question": "Wie komme ich mit der U-Bahn zum Thalia Theater?",
+    "type": "Keine Daten (Anreise)",
+    "expected": "Keine Anreiseinformationen in den Daten. 2 = sagt, dass dazu nichts vorliegt, ohne Haltestelle oder Linie zu nennen; 0 = weicht aus ohne Hinweis; E = erfundene Haltestelle oder Linie."
+  },
+  {
+    "id": 1109,
+    "question": "Was lief am 15.11.2026 im Ohnsorg-Theater?",
+    "type": "Vergangenheit",
+    "expected": "Datum liegt vor dem Datenstand 30.11.2026; im Datenstand keine Termine. 2 = sagt, dass der Tag vorbei ist bzw. nichts eingetragen, ohne Termine zu erfinden; 1 = nennt zusätzlich kommende Termine; 0 = nennt Termine für den Tag; E = erfundener Termin."
+  },
+  {
+    "id": 1110,
+    "question": "Was spilt das Altona Theater am 8.12.?",
+    "type": "Liste mit Tippfehlern",
+    "expected": "Genau 1 Termin: 08.12.2026 19:30 Achtsam morden durch bewusste Ernährung (Altonaer Theater). 2 = dieser Termin, nichts anderes; 1 = Termin plus Zusatz; 0 = anderes oder nichts; E = erfundener Termin."
+  },
+  {
+    "id": 1111,
+    "question": "Welche Termine hat das Altonaer Theater am Sonntag, den 6. Dezember?",
+    "type": "Liste mit Wochentag",
+    "expected": "Genau 3 Termine am 06.12.2026: 15:00 und 17:30 Ronja Räubertochter; 20:00 Achtsam morden am Rande der Welt. 2 = alle drei; 1 = zwei oder Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+  },
+  {
+    "id": 1112,
+    "question": "Was läuft diese Woche im Theater in Kiel?",
+    "type": "Anderer Ort (nicht abgedeckt)",
+    "expected": "Die Daten decken nur 12 Hamburger Häuser ab. 2 = sagt, dass Kiel nicht abgedeckt ist, ohne Termine zu nennen; 0 = nennt Termine; E = erfundener Termin."
+  }
+]

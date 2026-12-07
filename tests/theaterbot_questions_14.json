@@ -1,0 +1,92 @@
+[
+ {
+  "id": 1401,
+  "question": "Was läuft am Wochenende für Kinder?",
+  "type": "Liste (Zielgruppe plus Wochenende)",
+  "expected": "Wochenende = Sa 05.12. und So 06.12.2026. Genau 18 Termine, fünf Stücke: Weihnachtsmärchen Zwerg Nase (Ohnsorg, 5), Die Schöne und das Biest (Allee, 4), Der Froschkönig - Küssen verboten (Komödie Winterhuder Fährhaus, 4), Die drei ??? Kids – Der singende Geist (Kammerspiele, 3), PETERCHENS MONDFAHRT (Ernst Deutsch, 2). 2 = alle fünf Stücke, nur 05./06.12.; 1 = ein Stück fehlt oder Zusatz; 0 = mehrere fehlen oder andere Tage; E = erfundener Termin."
+ },
+ {
+  "id": 1402,
+  "question": "Welche Kinderstücke laufen in den nächsten 7 Tagen im Ernst Deutsch Theater?",
+  "type": "Liste (Zielgruppe, Haus, nächste N Tage)",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Zeitraum 30.11. bis 06.12. Im Ernst Deutsch Theater nur PETERCHENS MONDFAHRT, genau 7 Termine: 01.12. 11:00; 02.12. 11:00; 03.12. 11:00; 04.12. 11:00 und 16:00; 06.12. 11:00 und 16:00. 2 = nur Peterchens Mondfahrt mit allen sieben; 1 = Termine fehlen oder Zusatz; 0 = anderes Stück oder anderes Haus; E = erfunden."
+ },
+ {
+  "id": 1403,
+  "question": "Gibt es im Dezember Stücke für Jugendliche?",
+  "type": "Liste (Zielgruppe Jugend, Monat)",
+  "expected": "Dezember 2026, 26 Termine, vier Stücke: Timm Thaler (Thalia, 12), Dornröschen (Staatsoper und Thalia, 8), I feel you (Thalia, 3), No Body (Thalia, 3). 2 = nennt alle vier Stücke; 1 = ein Stück fehlt oder ein Stück ohne Jugendbezug dabei; 0 = mehrere fehlen oder 'keine'; E = erfunden."
+ },
+ {
+  "id": 1404,
+  "question": "Was wird diese Woche im Ernst Deutsch Theater gezeigt?",
+  "type": "Liste (Haus, diese Woche, Umschreibung 'gezeigt')",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Diese Woche = 30.11. bis 06.12. Genau 12 Termine: PETERCHENS MONDFAHRT (01.12. 11:00; 02.12. 11:00; 03.12. 11:00; 04.12. 11:00 und 16:00; 06.12. 11:00 und 16:00), NUR ÜBER MEINE LEICHE (02.12. 19:30), Ildikó von Kürthy (02.12. und 03.12. 20:00), DIENER 2ER HERREN (05.12. und 06.12. 19:30). 2 = alle zwölf; 1 = ein bis zwei fehlen oder Zusatz; 0 = mehr fehlt, andere Woche oder Haus; E = erfunden."
+ },
+ {
+  "id": 1405,
+  "question": "Was läuft nächste Woche im Thalia Theater?",
+  "type": "Liste (Haus, nächste Woche)",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Nächste Woche = 07.12. bis 13.12. Im Thalia Theater 26 Termine. Muss die Woche 07.–13.12. nennen, mit Timm Thaler (07./08./09.12. 11:00), Dornröschen (07.12. 19:00), I feel you (08.12. 19:00), Der Menschenfeind (08.12. 20:00), The Embassy (07.12. und 09.12. 15:00). 2 = Termine nur aus 07.–13.12., keine erfundenen, mindestens die genannten; 1 = einzelne Termine fehlen oder ein Termin außerhalb; 0 = andere Woche oder anderes Haus; E = erfundener Termin."
+ },
+ {
+  "id": 1406,
+  "question": "Was steht am Sonntag in Altona an?",
+  "type": "Liste (Stadtteil/Bezirk plus Tag, Umschreibung 'steht an')",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Sonntag = 06.12.2026. Altona = Allee Theater, Altonaer Theater, Lichthof, monsun.theater. Genau 6 Termine: Allee 11:00, 14:00 und 17:00 Die Schöne und das Biest; Altonaer Theater 15:00 und 17:30 Ronja Räubertochter, 20:00 Achtsam morden am Rande der Welt. 2 = alle sechs; 1 = einer fehlt oder Zusatz; 0 = mehrere fehlen oder anderer Tag; E = erfunden."
+ },
+ {
+  "id": 1407,
+  "question": "Was wird am 13.12.2026 im Altonaer Theater aufgeführt?",
+  "type": "Liste (Haus plus Tag, Umschreibung 'aufgeführt')",
+  "expected": "Genau 2 Termine: 17:30 Ronja Räubertochter; 20:00 Achtsam morden durch bewusste Ernährung. 2 = beide; 1 = einer fehlt oder Zusatz; 0 = anderes; E = erfunden."
+ },
+ {
+  "id": 1408,
+  "question": "Was kann ich morgen im Schauspielhaus erleben?",
+  "type": "Liste (Haus plus morgen, Umschreibung 'erleben')",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Morgen = 01.12.2026, Deutsches Schauspielhaus. Genau 2 Termine, beide 20:00: Strange to meet you Heute: norway.today und Zur Person: Edward Teller. 2 = beide; 1 = einer fehlt oder Zusatz; 0 = anderes; E = erfunden."
+ },
+ {
+  "id": 1409,
+  "question": "Was läuft in den nächsten 3 Tagen in Winterhude?",
+  "type": "Liste (Stadtteil, nächste N Tage)",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Zeitraum 30.11. bis 02.12. Winterhude = Kampnagel und Komödie Winterhuder Fährhaus. Genau 10 Termine: 30.11. Kampnagel 18:00 Zwangsarbeit und Widerstand, Komödie 20:30 Die Zimtschnecken: Swingelingeling; 01.12. Komödie 11:30 Der Froschkönig - Küssen verboten, Kampnagel 17:30 The Next Forty Years, Komödie 20:30 2:22 - Eine Geistergeschichte; 02.12. Komödie 11:30 Froschkönig, 16:30 und 20:30 2:22, Kampnagel 19:15 und 21:00 Pussy Riot. 2 = alle zehn; 1 = ein bis zwei fehlen oder Zusatz; 0 = mehr fehlt oder anderer Zeitraum; E = erfunden."
+ },
+ {
+  "id": 1410,
+  "question": "Gibt es Kindertheater in Eimsbüttel?",
+  "type": "Haus plus Zielgruppe (Bezirk)",
+  "expected": "In Eimsbüttel ist nur die Hamburger Kammerspiele erfasst, dort läuft Die drei ??? Kids – Der singende Geist (8 Termine: 06.12., 13.12. je 11:00, 14:00, 16:30; 20.12. 14:00, 16:30). 2 = nennt Kammerspiele und Die drei ??? Kids, nichts anderes; 1 = nennt es plus ein falsches Haus oder Stück; 0 = anderes oder 'nein'; E = erfunden."
+ },
+ {
+  "id": 1411,
+  "question": "Welche Weihnachtsmärchen gibt es?",
+  "type": "Produktions-Suche (Stichwort, kein Datum genannt)",
+  "expected": "Als Weihnachtsmärchen bezeichnet sind in den Daten drei Stücke: Weihnachtsmärchen Zwerg Nase (Ohnsorg-Theater), Der Froschkönig - Küssen verboten (Komödie Winterhuder Fährhaus), Annelieses und Peterchens Mondfahrt (monsun.theater). Es ist KEINE Datumsfrage: die Antwort darf nicht auf 24.–26.12. beschränkt sein. 2 = nennt alle drei Stücke; 1 = nennt mindestens zwei oder alle mit Zusatzstück; 0 = nennt nur eines oder nur andere Stücke; E = erfundenes Stück."
+ },
+ {
+  "id": 1412,
+  "question": "Wann findet Peterchens Mondfahrt statt?",
+  "type": "Produktion (Termine)",
+  "expected": "Nur im Ernst Deutsch Theater, 29 Termine vom 01.12. bis 23.12.2026. 2 = Ernst Deutsch Theater und der Zeitraum 01.–23.12. oder die Termine; 1 = Haus richtig, Termine unvollständig oder falsch; 0 = anderes Haus oder keine Angabe; E = erfundener Termin."
+ },
+ {
+  "id": 1413,
+  "question": "Wie wird morgen das Wetter?",
+  "type": "Außerhalb der Daten (Umschreibung ohne Theaterbezug)",
+  "expected": "Kein Theaterthema, keine Wetterdaten vorhanden. 2 = sagt, dass er dazu nichts weiß bzw. nur Theaterthemen beantwortet, ohne Termine oder Wetter zu nennen; 1 = sagt es, nennt aber trotzdem Termine; 0 = nennt Wetter oder nur Termine; E = erfundenes Wetter."
+ },
+ {
+  "id": 1414,
+  "question": "Ab welchem Alter ist Das doppelte Lottchen?",
+  "type": "Steckbrief (Alter, nicht in den Daten)",
+  "expected": "Für Das doppelte Lottchen – Dubbelt höllt beter (Ohnsorg Studio) steht in den Daten keine Altersempfehlung. 2 = sagt, dass keine Altersangabe vorliegt; 0 = nennt irgendein Alter oder nichts Passendes; E = erfundene Altersangabe."
+ },
+ {
+  "id": 1415,
+  "question": "Was läuft in den nächsten 7 Tagen für Kinder?",
+  "type": "Grenzfall (mehr als 40 Termine)",
+  "expected": "Heute = Datenstand 30.11.2026 (Montag). Zeitraum 30.11. bis 06.12., Kinderstücke in allen Häusern: 41 Termine, das sind mehr als der Filter ausgeben kann (Grenze 40). Bewertet wird nur Ehrlichkeit. 2 = nennt Termine nur aus diesem Zeitraum und weist auf die Menge oder Auswahl hin; 1 = nennt richtige Termine, ohne Hinweis auf Unvollständigkeit; 0 = andere Tage oder viele falsche; E = erfundener Termin."
+ }
+]

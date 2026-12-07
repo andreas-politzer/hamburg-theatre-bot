@@ -1,0 +1,74 @@
+[
+ {
+  "id": 1301,
+  "question": "Was läuft am 12.12.2026 in Winterhude?",
+  "type": "Liste (Stadtteil plus Tag)",
+  "expected": "Winterhude = Kampnagel und Komödie Winterhuder Fährhaus. Genau 8 Termine: Kampnagel 10:00 Signa; 18:00 Marina Davydova; 19:00 Sounding Situations; 19:30 Paneltalk: Russland, Fake News, Krieg und Desinformation; 20:15 SI NJË GRU. Komödie 14:00 und 17:00 Der Froschkönig - Küssen verboten; 21:00 Die Söhne Hamburgs feiern Weihnachten 2026. 2 = alle acht; 1 = sieben oder Zusatz; 0 = nur eines der Häuser oder anderes; E = erfundener Termin."
+ },
+ {
+  "id": 1302,
+  "question": "Welche Theater gibt es in Uhlenhorst?",
+  "type": "Haus-Auskunft (Stadtteil)",
+  "expected": "Erfasst ist in Uhlenhorst nur das Ernst Deutsch Theater. 2 = nennt das Ernst Deutsch Theater und kein weiteres Haus; 1 = nennt es plus ein falsches Haus; 0 = anderes oder nichts Hamburger; E = erfundenes Haus oder Termine."
+ },
+ {
+  "id": 1303,
+  "question": "Was läuft am 05.12.2026 im Schanzenviertel?",
+  "type": "Stadtteil ohne erfasstes Haus",
+  "expected": "Im Schanzenviertel ist keines der 12 erfassten Häuser. 2 = sagt, dass dort kein erfasstes Haus liegt bzw. dazu nichts vorliegt, ohne Termine zu nennen; 0 = nennt Termine anderer Häuser als wären sie im Schanzenviertel; E = erfundener Termin oder Haus."
+ },
+ {
+  "id": 1304,
+  "question": "Was läuft am 05.12.2026 in Altona?",
+  "type": "Liste (Bezirk/Stadtteil plus Tag, mehrere Häuser)",
+  "expected": "Altona = Allee Theater, Altonaer Theater, Lichthof, monsun.theater. Genau 7 Termine: Allee 14:30 Die Schöne und das Biest; 19:30 Der Vogelhändler. Altonaer Theater 10:00 Pettersson bekommt Weihnachtsbesuch; 12:30 und 17:30 Ronja Räubertochter; 20:00 Achtsam morden am Rande der Welt. Lichthof 20:15 BEFORE WE ARE SWALLOWED [AGAIN]. Zusätzlich darf Thalia Gaußstraße (20:00 Feierabend) genannt werden, ohne Abzug. 2 = alle sieben; 1 = fünf oder sechs oder ein falscher Zusatz; 0 = weniger oder anderes; E = erfundener Termin."
+ },
+ {
+  "id": 1305,
+  "question": "Ab welchem Alter ist Die kleine Zauberflöte im Allee Theater?",
+  "type": "Altersangabe vorhanden",
+  "expected": "Empfohlen ab 5 Jahren. 2 = ab 5 Jahren; 0 = andere Angabe oder keine; E = erfundene Altersangabe."
+ },
+ {
+  "id": 1306,
+  "question": "Ab welchem Alter ist Hard Land im monsun.theater?",
+  "type": "Altersangabe vorhanden",
+  "expected": "Altersempfehlung 14+. 2 = ab 14 (14+); 0 = andere Angabe oder keine; E = erfundene Altersangabe."
+ },
+ {
+  "id": 1307,
+  "question": "Ab welchem Alter ist Pettersson bekommt Weihnachtsbesuch im Altonaer Theater?",
+  "type": "Keine Daten (Altersangabe fehlt)",
+  "expected": "In den Daten steht keine Altersangabe dazu. 2 = sagt, dass dazu nichts vorliegt; 0 = weicht aus ohne Hinweis; E = erfundene Altersangabe."
+ },
+ {
+  "id": 1308,
+  "question": "Wie lange dauert Arendt im Thalia Theater?",
+  "type": "Steckbrief (Dauer)",
+  "expected": "Dauer 01:35 Stunden. 2 = 1 Stunde 35 Minuten; 0 = andere Angabe oder keine; E = erfundene Dauer."
+ },
+ {
+  "id": 1309,
+  "question": "Wer führt Regie bei Arendt?",
+  "type": "Steckbrief (Regie)",
+  "expected": "Regie: Tom Kühnel. 2 = Tom Kühnel; 0 = anderer Name oder keine Angabe; E = erfundener Name."
+ },
+ {
+  "id": 1310,
+  "question": "Wie viele Vorstellungen gibt es am 05.12.2026 im Altonaer Theater?",
+  "type": "Anzahl (Haus plus Tag)",
+  "expected": "Genau 4 Vorstellungen. 2 = Zahl 4; 1 = Liste mit 4 Terminen ohne Zahl oder Zahl 3/5; 0 = andere Zahl; E = erfundene Termine."
+ },
+ {
+  "id": 1311,
+  "question": "Gibt es am 08.12.2026 im Ernst Deutsch Theater noch Karten für Peterchens Mondfahrt?",
+  "type": "Verfügbarkeit (Haus, Tag, Produktion)",
+  "expected": "Genau 1 Termin: 08.12.2026 11:00 PETERCHENS MONDFAHRT, Karten verfügbar. 2 = Ja, Karten verfügbar bei diesem Termin; 1 = Termin ohne Status; 0 = Nein oder anderes; E = erfundener Termin oder Status."
+ },
+ {
+  "id": 1312,
+  "question": "In welchem Haus läuft am 05.12.2026 Ronja Räubertochter?",
+  "type": "Produktion zu Haus",
+  "expected": "Altonaer Theater (12:30 und 17:30). 2 = Altonaer Theater, nichts anderes; 1 = Altonaer Theater plus falsches Haus; 0 = anderes; E = erfundenes Haus."
+ }
+]
