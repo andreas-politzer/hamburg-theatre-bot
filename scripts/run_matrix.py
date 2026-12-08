@@ -47,6 +47,7 @@ SETS = {
     "14": "tests/theaterbot_questions_14.json",
     "16": "tests/theaterbot_questions_16.json",  # Einwort-Fragen, Aliase, falsche Voraussetzungen
     "15": "tests/theaterbot_questions_15.json",  # Dialoge (Folgeangebote), mehrere Zuege je Frage
+    "17": "tests/theaterbot_questions_17.json",  # Modell-Duell: 90 unabhaengige Fragen (Opus) + 10 Faktenfragen aus den Daten
 }
 PRESETS = {
     # "gross": alles ueber alles. Satz 4 und 5 sind Dev-Saetze (darauf wurde abgestimmt), Satz 6 ist der frische Held-out-Satz.
@@ -69,6 +70,9 @@ PRESETS = {
     "v4": {"sets": "15,14,13,12,11,10,9,8,7,6,5,4", "models": "haiku,apertus,eurollm8k,ministral", "variants": "c3", "repeats": 2},
     # "v4colab": Colab-Gegenstueck zu "v4": Ministral und EuroLLM mit YaRN, nur C3, 3 Wiederholungen.
     "v4colab": {"sets": "15,14,13,12,11,10,9,8,7,6,5,4", "models": "ministral,eurollm_yarn", "variants": "c3", "repeats": 3},
+    # "duell": Modell-Duell, nur Satz 17 (frisch, nie zum Abstimmen benutzt), C3 zweimal, C2 einmal (zwei Aufrufe).
+    "duell": {"sets": "17", "models": "haiku,apertus,eurollm_yarn,ministral", "variants": "c3", "repeats": 2},
+    "duellc2": {"sets": "17", "models": "haiku,apertus,eurollm_yarn,ministral", "variants": "c2", "repeats": 1},
     # "v5kurz": Rauchtest nach den vier Verbesserungen vom 07.12. (nur Haiku, Saetze 16 bis 14, 1 Wiederholung, wenige Minuten).
     "v5kurz": {"sets": "16,15,14", "models": "haiku", "variants": "c3", "repeats": 1},
     # "v5": Abschlusslauf auf dem Mac (alle vier Modelle, EuroLLM mit YaRN), Satz 16 ist frisch, 15 bis 4 Regressionspruefung.
@@ -122,7 +126,7 @@ MODELS = {
 MINUTES = {("haiku", "c3"): 2, ("haiku", "c2"): 2, ("apertus", "c3"): 9, ("apertus", "c2"): 14,
            ("eurollm", "c3"): 8, ("eurollm", "c2"): 12,
            ("eurollm8k", "c3"): 8, ("eurollm8k", "c2"): 14, ("ministral", "c3"): 9, ("ministral", "c2"): 14, ("eurollm_yarn", "c3"): 8, ("eurollm_yarn", "c2"): 14}
-JOB_TIMEOUT = 2 * 60 * 60
+JOB_TIMEOUT = 5 * 60 * 60
 SERVER_START_TIMEOUT = 20 * 60
 
 

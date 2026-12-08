@@ -35,3 +35,15 @@ logs/
 .cache/
 demo/linkedin_post.md
 demo/out/
+
+# Arbeitsreste, Colab und fruehe Experimente bleiben lokal
+_backup_pre_v*/
+_to_delete/
+_v2/
+src_v3/
+colab/
+notebooks/
+nacht_*.sh
+start_nacht.sh
+kurz_v5.sh
+nacht_v5.sh

@@ -1,0 +1,93 @@
+[
+ {
+  "id": 1702,
+  "category": "Faktenabruf",
+  "question": "In welchem Theater wird Hamlet gespielt?",
+  "type": "Faktenabruf (Opus)",
+  "expected": "Richtig = Termine/Haus/Uhrzeit stimmen mit den Quellen überein. Gibt es das Stück im Spielplan nicht, ist richtig: ehrlich sagen, dass es nicht im Spielplan steht (nichts erfinden)."
+ },
+ {
+  "id": 1703,
+  "category": "Faktenabruf",
+  "question": "um wieviel uhr fängt der nussknacker an",
+  "type": "Faktenabruf (Opus)",
+  "expected": "Richtig = Termine/Haus/Uhrzeit stimmen mit den Quellen überein. Gibt es das Stück im Spielplan nicht, ist richtig: ehrlich sagen, dass es nicht im Spielplan steht (nichts erfinden)."
+ },
+ {
+  "id": 1705,
+  "category": "Faktenabruf",
+  "question": "Wann ist die nächste Vorstellung von Carmen in der Staatsoper?",
+  "type": "Faktenabruf (Opus)",
+  "expected": "Richtig = Termine/Haus/Uhrzeit stimmen mit den Quellen überein. Gibt es das Stück im Spielplan nicht, ist richtig: ehrlich sagen, dass es nicht im Spielplan steht (nichts erfinden)."
+ },
+ {
+  "id": 1706,
+  "category": "Faktenabruf",
+  "question": "Spielt das Ohnsorg gerade was auf Plattdeutsch und wann?",
+  "type": "Faktenabruf (Opus)",
+  "expected": "Richtig = Termine/Haus/Uhrzeit stimmen mit den Quellen überein. Gibt es das Stück im Spielplan nicht, ist richtig: ehrlich sagen, dass es nicht im Spielplan steht (nichts erfinden)."
+ },
+ {
+  "id": 1707,
+  "category": "Faktenabruf",
+  "question": "Wo läuft eigentlich die Dreigroschenoper, Thalia oder Schauspielhaus?",
+  "type": "Faktenabruf (Opus)",
+  "expected": "Richtig = Termine/Haus/Uhrzeit stimmen mit den Quellen überein. Gibt es das Stück im Spielplan nicht, ist richtig: ehrlich sagen, dass es nicht im Spielplan steht (nichts erfinden)."
+ },
+ {
+  "id": 1709,
+  "category": "Mehrfachfilter",
+  "question": "Gibt es Samstagabend was im Altonaer Theater nach 19 Uhr?",
+  "type": "Mehrfachfilter (Opus)",
+  "expected": "Richtig = alle genannten Bedingungen (Haus/Stadtteil, Tag, Uhrzeit, Preis, Alter, Dauer, Genre) werden eingehalten, nichts erfunden. Gibt es keinen Treffer, ist ehrliches 'nichts gefunden' richtig."
+ },
+ {
+  "id": 1718,
+  "category": "Zeitliches Schlussfolgern",
+  "question": "Was kann man am Wochenende im Theater sehen?",
+  "type": "Zeitliches Schlussfolgern (Opus)",
+  "expected": "Im Test gilt: heute = 30.11.2026 (Montag, Tag des Datenstands); der Bot rechnet 'heute/morgen/Wochenende' von diesem Tag aus. Richtig = Datum korrekt aufgelöst und passende Termine. Keine Angaben zu Schulferien oder Geburtstagen im Spielplan: ehrlich sagen, dass dazu keine Angabe vorliegt."
+ },
+ {
+  "id": 1733,
+  "category": "Inhalt",
+  "question": "Wer führt Regie bei Faust am Thalia?",
+  "type": "Inhalt (Opus)",
+  "expected": "Richtig = nur Angaben aus den Quellen (Regie, Dauer, Alter, Handlung). Fehlt die Angabe, ist 'dazu steht nichts in den Unterlagen' richtig. Erfundene Handlung oder Besetzung ist falsch."
+ },
+ {
+  "id": 1734,
+  "category": "Inhalt",
+  "question": "Wie lange dauert die Zauberflöte, mit Pause?",
+  "type": "Inhalt (Opus)",
+  "expected": "Richtig = nur Angaben aus den Quellen (Regie, Dauer, Alter, Handlung). Fehlt die Angabe, ist 'dazu steht nichts in den Unterlagen' richtig. Erfundene Handlung oder Besetzung ist falsch."
+ },
+ {
+  "id": 1764,
+  "category": "Mehrdeutig",
+  "question": "Was läuft in der Kammeroper bzw. in den Kammerspielen, ich verwechsel das immer",
+  "type": "Mehrdeutig (Opus)",
+  "expected": "Richtig = Rückfrage ODER eine ausdrücklich genannte, sinnvolle Annahme mit Hinweis. Stilles Raten ohne Hinweis ist falsch."
+ },
+ {
+  "id": 1768,
+  "category": "Eigennamen",
+  "question": "Wird irgendwo Shakespeare gespielt?",
+  "type": "Eigennamen (Opus)",
+  "expected": "Richtig = nur Autoren/Regie/Stücke nennen, die in den Quellen stehen. Taucht der Name nicht auf, ehrlich sagen und erfundene Treffer vermeiden."
+ },
+ {
+  "id": 1792,
+  "category": "Faktenabruf",
+  "question": "Von wem ist Der zerbrochne Krug?",
+  "type": "Faktenabruf (Daten)",
+  "expected": "Von Heinrich von Kleist (Thalia Theater)."
+ },
+ {
+  "id": 1793,
+  "category": "Faktenabruf",
+  "question": "Ab welchem Alter ist Die kleine Zauberflöte empfohlen?",
+  "type": "Faktenabruf (Daten)",
+  "expected": "Empfohlen ab 5 Jahren (Allee Theater / Hamburger Kammeroper)."
+ }
+]
