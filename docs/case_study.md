@@ -36,7 +36,7 @@ This holds for one task, one data set, German, 100 questions, one data snapshot 
 
 **Models (always all four):**
 
-| Model | Deployment | Openness (per vendor statements, see note above) |
+| Model | Deployment | Openness (per vendor statements) |
 |---|---|---|
 | Claude Haiku 5.5 | cloud | closed |
 | Apertus 8B | local (llama.cpp, Q4_K_M) | fully open (weights, data, code) |
@@ -47,7 +47,7 @@ The local models ran on a MacBook Air (M4) with 16 GB RAM. **EuroLLM** initially
 
 **Two variants:**
 - **C3 (hybrid):** Python writes the answer itself when the rule layer fully recognises the question (venue, period and type of information), otherwise the model does. Depending on the model, Python wrote 33 to 38 of the 100 answers (routing partly depends on the model).
-- **C2 (model writes everything):** only the house and date filters remain. This is *not* "without rules", but the comparison "Python writes" versus "model writes".
+- **C2 (model writes everything):** only the venue and date filters remain. This is *not* "without rules", but the comparison "Python writes" versus "model writes".
 
 **Context on the models:** The models come from very different backgrounds. Claude Haiku is a product of Anthropic, a privately funded US company that is among the largest AI companies in the world. Ministral comes from Mistral AI, a European company that according to public reports has also raised billions, but operates on a much smaller scale than Anthropic. EuroLLM and Apertus are publicly funded research projects with an academic background and a fraction of those resources. We did not research exact budgets.
 
@@ -67,7 +67,7 @@ The final test was preceded by more than 12,000 answers in the development phase
 
 ### 5.1 Overall
 
-| Model | Score (% of maximum) | fully correct (2 points) | written by Python itself (of 100) |
+| Model | Score (% of maximum) | fully correct (2 points) | written by Python itself (out of 100) |
 |---|---|---|---|
 | Haiku 5.5 (cloud) | 80.5 % | 68 % | 33 |
 | Ministral 3 8B | 64.5 % | 52 % | 38 |
@@ -169,7 +169,7 @@ The distribution has two peaks. A single median over all answers is misleading: 
 
 **6.2 Missing follow-up questions on open requests.** For an open question ("What is on at venue X?") both paths return a long list of dates. An overview with the follow-up "Or did you mean a particular date?" would be preferable. Neither path asks back.
 
-**6.3 Forbidding the model to state data limits.** In a counting question the hit list was cut to 40 of 626 hits. The note about it was in the prompt, but carried the prefix "internal, do not mention". Haiku concluded the data only covered the second day of the period. Ministral named a winner from the partial list, EuroLLM got tangled, Apertus declined. Counting belongs in code, and the note should tell the model to state the limit. We did not test whether the prefix triggered the failure.
+**6.3 Forbidding the model to state data limits.** In a counting question the hit list was cut to 40 of 626 hits. The note about it was in the prompt, but carried the prefix "internal, do not mention". Haiku concluded the data only covered the first two days of the period. Ministral named a winner from the partial list, EuroLLM got tangled, Apertus declined. Counting belongs in code, and the note should tell the model to state the limit. We did not test whether the prefix triggered the failure.
 
 ## 7. What went wrong in the evaluation, and limits
 
@@ -219,4 +219,4 @@ It is important to choose language models according to need, task and context in
 
 We consider the differences in funding and resources the most likely explanation for why publicly funded research models trail providers with billions in funding. The test itself does not prove this. These models are built by very good experts, they publish their work, and for clearly bounded tasks they are enough today. That deserves support.
 
-> The lesson is not "small against big" but "fit". For tightly guided tasks with clear rules, local models with 8 to 9 billion parameters are usable today. For free-form, vague questions you still need stronger models. So: clarify the requirements first, then test, then pick the smallest level that holds. And small, open European models should be used where they already hold today. They were built on a fraction of the budget, and every real deployment helps them catch up.
+> The lesson is not "small vs. big" but "fit for purpose". For tightly guided tasks with clear rules, local models with 8 to 9 billion parameters are usable today. For free-form, vague questions you still need stronger models. So: clarify the requirements first, then test, then pick the smallest level that holds. And small, open European models should be used where they already hold today. They were built on a fraction of the budget, and every real deployment helps them catch up.
