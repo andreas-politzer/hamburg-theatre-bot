@@ -40,17 +40,22 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # add your own ANTHROPIC_API_KEY
 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # demo mode: canned answers, no data, no model
-THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # real pipeline (needs the data, see below)
+THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # real pipeline (data is included, see below)
 ```
 
 Open `http://127.0.0.1:8000`. Local models run through `llama.cpp` (`llama-server`) and are started from the UI; only
 one local model fits in 16 GB at a time, switching takes 30-60 seconds (EuroLLM a bit longer). Do not start your own
 `llama-server` on port 8080 while using the UI. After restarting the backend, reload the page.
 
-### Build the data
+### Data
 
-The schedule data is not part of the repository. The scripts fetch it from the public sources of the 12 houses and
-build the documents (run from the project folder, `.venv` active):
+The schedule data of the 12 houses (snapshot of 30 Nov 2026, read from their public schedule pages for this study
+project) is part of the repository: `data/<house>/produktionen.jsonl` and `termine.jsonl`. You do not have to fetch
+anything. On the first start the app builds the vector index (`local_storage/`, not in the repository) with the
+embedding model `BAAI/bge-m3`; that downloads the model and takes a few minutes.
+
+To refresh the data yourself, the scripts fetch the public sources and rebuild the documents (project folder, `.venv`
+active). A fresh fetch differs from the snapshot and gives different results:
 
 ```bash
 python scripts/fetch_thalia.py
@@ -59,9 +64,6 @@ python scripts/probe_houses.py
 python -m scripts.build_houses
 python scripts/build_thalia_documents.py
 ```
-
-The case study used the snapshot of 30 Nov 2026. The sources change, so a fresh build gives different data and
-different results. The offline tests below need the built data.
 
 Tests without a model (seconds, no cost): `PYTHONPATH=. python tests/test_offers.py`.
 Final test: `python -m scripts.run_matrix --preset duell` (all four models, 100 questions), judge `scripts/judge_duell.py`,
@@ -85,8 +87,8 @@ check without a judge `scripts/pruefe_termine.py`, timing re-check `scripts/zeit
 
 ## Not in this repository
 
-The schedule data and the vector index stay on my machine (`data/`, `local_storage/`), as do logs and the full run
-history (`results/`, `logs/`). The result files behind the case study are in `docs/evidence/`. You need to build the data yourself with the scripts in `scripts/`. The app is meant for
+The raw fetches (`data/raw/`), the vector index (`local_storage/`), logs and the full run history (`results/`,
+`logs/`) stay on my machine. The result files behind the case study are in `docs/evidence/`. The app is meant for
 localhost only.
 
 ## Structure
