@@ -39,12 +39,29 @@ tightly guided tasks with a rule layer it works. Choose the model to fit the tas
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # add your own ANTHROPIC_API_KEY
-THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # demo mode: canned answers, no data, no model
+THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # real pipeline (needs the data, see below)
 ```
 
 Open `http://127.0.0.1:8000`. Local models run through `llama.cpp` (`llama-server`) and are started from the UI; only
 one local model fits in 16 GB at a time, switching takes 30-60 seconds (EuroLLM a bit longer). Do not start your own
 `llama-server` on port 8080 while using the UI. After restarting the backend, reload the page.
+
+### Build the data
+
+The schedule data is not part of the repository. The scripts fetch it from the public sources of the 12 houses and
+build the documents (run from the project folder, `.venv` active):
+
+```bash
+python scripts/fetch_thalia.py
+python scripts/fetch_thalia_productions.py
+python scripts/probe_houses.py
+python -m scripts.build_houses
+python scripts/build_thalia_documents.py
+```
+
+The case study used the snapshot of 30 Nov 2026. The sources change, so a fresh build gives different data and
+different results. The offline tests below need the built data.
 
 Tests without a model (seconds, no cost): `PYTHONPATH=. python tests/test_offers.py`.
 Final test: `python -m scripts.run_matrix --preset duell` (all four models, 100 questions), judge `scripts/judge_duell.py`,

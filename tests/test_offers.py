@@ -31,6 +31,8 @@ def load_nodes():
 
 
 NODES = load_nodes()
+if not NODES:
+    raise SystemExit("Keine Termindaten gefunden (data/*/termine.jsonl). Die Daten gehoeren nicht zum Repository; erst bauen, siehe README, Abschnitt Build the data.")
 HOUSES = sorted({n.metadata["house"] for n in NODES})
 RULES = RuleFilter(HOUSES, sorted({n.metadata["production_name"] for n in NODES}), [n.text for n in NODES], TODAY,
                    min(n.metadata["date"] for n in NODES), max(n.metadata["date"] for n in NODES))
