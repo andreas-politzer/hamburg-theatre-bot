@@ -3,8 +3,9 @@
 Start (aus dem Projektordner, .venv aktiv):
     python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 
-Ohne Angabe laeuft der Mock-Modus (feste Beispielantworten aus docs/mock_responses.json).
-THEATERBOT_MOCK=0 startet die echte Pipeline (api/real.py, Variante C3).
+Ohne Angabe startet die echte Pipeline (api/real.py, Variante C3). Fehlen die Termindaten in data/,
+faellt die App mit einer Meldung im Terminal auf den Demo-Modus zurueck (feste Beispielantworten aus
+docs/mock_responses.json). THEATERBOT_MOCK=1 erzwingt den Demo-Modus, THEATERBOT_MOCK=0 die echte Pipeline.
 Das Frontend (Ordner frontend/) wird unter / mit ausgeliefert.
 """
 import os
@@ -32,7 +33,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from api.errors import ApiError
 
 ROOT = Path(__file__).resolve().parent.parent
-MOCK = os.getenv("THEATERBOT_MOCK", "1") == "1"
+_mock_env = os.getenv("THEATERBOT_MOCK")
+MOCK = _mock_env == "1"
+if _mock_env is None and not any((ROOT / "data").glob("*/termine.jsonl")):
+    MOCK = True
+    print("Theaterbot: keine Termindaten in data/ gefunden, Start im Demo-Modus (feste Beispielantworten). "
+          "Siehe README, Abschnitt Data.")
 MOCK_DELAY_SECONDS = float(os.getenv("THEATERBOT_MOCK_DELAY", "1.5"))
 ACTIVATION_SECONDS = 6
 
@@ -249,6 +255,8 @@ else:
     def _warm_up() -> None:
         from api.real import get_backend
 
+        print("Theaterbot: echte Pipeline, Index und Embedding-Modell werden geladen "
+              "(beim ersten Start einige Minuten).")
         get_backend()  # Index und Embedding-Modell einmal beim Start laden
 
     @app.on_event("shutdown")

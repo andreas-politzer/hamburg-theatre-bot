@@ -12,7 +12,7 @@ Dieser Vertrag ist die einzige Wahrheit zwischen Backend und Frontend. Beide Sei
 
 - Niemand bearbeitet die Ordner der anderen Seite. Das Frontend liest keine Dateien aus `data/` und spricht ausschließlich über diese API.
 - Wünsche an den Vertrag trägt das Frontend unten unter "Offene Wünsche" ein. Das Backend entscheidet zusammen mit Andy. Änderungen an Version 0.x sind nur ergänzend (neue Felder, neue Endpunkte). Ein Bruch ändert die Hauptversion und braucht Andys Zustimmung.
-- Das Backend hat einen Mock-Modus mit festen Antworten (`THEATERBOT_MOCK=1`, vorerst Standard). Beispiele stehen in `docs/mock_responses.json`.
+- Das Backend hat einen Mock-Modus mit festen Antworten (`THEATERBOT_MOCK=1`). Standard ist die echte Pipeline; fehlen die Termindaten in `data/`, startet die App mit einer Meldung im Demo-Modus. Beispiele stehen in `docs/mock_responses.json`.
 
 ## 2. Start
 
@@ -24,13 +24,13 @@ python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 Das Backend liefert den Inhalt von `frontend/` unter `http://127.0.0.1:8000/` mit aus (`frontend/index.html` als Startseite). Die API liegt unter `/api/...`. Damit gibt es keine Browser-Sperren (CORS). Das Frontend braucht keinen Build-Schritt (einfaches HTML, CSS, JavaScript).
 
-Ohne Angabe läuft der Mock-Modus mit festen Antworten (`/api/health` meldet `"mock": true`). Das echte Backend (Pipeline C3, Index, Modelle) startet so:
+Ohne Angabe startet das echte Backend (Pipeline C3, Index, Modelle; `/api/health` meldet `"mock": false`). Der Mock-Modus mit festen Antworten (`"mock": true`) startet so:
 
 ```bash
-THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+THEATERBOT_MOCK=1 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 ```
 
-Der Start dauert etwa 20 bis 40 Sekunden (Index und Embedding-Modell werden geladen). Der Standard wird auf echt umgestellt, sobald das Frontend damit abgenommen ist. "Heute" des Bots ist der Tag des Datenstands (`THEATERBOT_TODAY=real` nimmt das echte Datum).
+Der Start der echten Pipeline dauert etwa 20 bis 40 Sekunden (Index und Embedding-Modell werden geladen), beim allerersten Start länger, weil der Index gebaut wird. "Heute" des Bots ist der Tag des Datenstands (`THEATERBOT_TODAY=real` nimmt das echte Datum).
 
 Lokale Modelle: `POST /api/models/{id}/activate` startet `llama-server` selbst (Log in `logs/llama_server.log`). Läuft auf Port 8080 schon ein Server, den die App nicht gestartet hat, steht in `error`, dass er im Terminal beendet werden muss.
 

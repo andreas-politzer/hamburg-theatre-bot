@@ -39,8 +39,8 @@ tightly guided tasks with a rule layer it works. Choose the model to fit the tas
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # add your own ANTHROPIC_API_KEY
-python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # demo mode: canned answers, no data, no model
-THEATERBOT_MOCK=0 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # real pipeline (data is included, see below)
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # real pipeline (data is included, see below)
+THEATERBOT_MOCK=1 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # demo mode: canned answers, no data, no model
 ```
 
 Open `http://127.0.0.1:8000`. Local models run through `llama.cpp` (`llama-server`) and are started from the UI; only
