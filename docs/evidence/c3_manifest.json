@@ -1,0 +1,42 @@
+[
+ {
+  "model": "haiku",
+  "variant": "c3",
+  "set": "17",
+  "repeat": 1,
+  "status": "ok",
+  "result_file": "/Users/andypol/Developer/ai_engineering/results/run_20261207_155200_claude-haiku-5-5_filter_C3_theaterbot_questions_17_r1.json",
+  "log": "/Users/andypol/Developer/ai_engineering/results/matrix_20261207_154211/haiku_c3_satz17_r1.log",
+  "minutes": 9.8
+ },
+ {
+  "model": "apertus",
+  "variant": "c3",
+  "set": "17",
+  "repeat": 1,
+  "status": "ok",
+  "result_file": "/Users/andypol/Developer/ai_engineering/results/run_20261207_171516_jondale_Apertus-8B-Instruct-2509-GGUF_Q4_K_M_filter_C3_theaterbot_questions_17_r1.json",
+  "log": "results/matrix_20261207_154211/apertus_c3_satz17_r1.log",
+  "minutes": 63.2
+ },
+ {
+  "model": "eurollm_yarn",
+  "variant": "c3",
+  "set": "17",
+  "repeat": 1,
+  "status": "ok",
+  "result_file": "/Users/andypol/Developer/ai_engineering/results/run_20261207_190941_lmstudio-community_EuroLLM-9B-Instruct-GGUF_Q4_K_M_filter_C3_theaterbot_questions_17_r1.json",
+  "log": "results/matrix_20261207_154211/eurollm_yarn_c3_satz17_r1.log",
+  "minutes": 114.3
+ },
+ {
+  "model": "ministral",
+  "variant": "c3",
+  "set": "17",
+  "repeat": 1,
+  "status": "ok",
+  "result_file": "/Users/andypol/Developer/ai_engineering/results/run_20261207_201549_mistralai_Ministral-3-8B-Instruct-2512-GGUF_Q4_K_M_filter_C3_theaterbot_questions_17_r1.json",
+  "log": "results/matrix_20261207_154211/ministral_c3_satz17_r1.log",
+  "minutes": 65.9
+ }
+]

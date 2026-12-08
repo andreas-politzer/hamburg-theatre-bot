@@ -1,0 +1,202 @@
+[
+ {
+  "nr": 1,
+  "id": "1751",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 2,
+  "id": "1752",
+  "modell": "haiku",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 3,
+  "id": "1712",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 4,
+  "id": "1760",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 5,
+  "id": "1723",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 6,
+  "id": "1712",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 7,
+  "id": "1740",
+  "modell": "haiku",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 8,
+  "id": "1721",
+  "modell": "haiku",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 9,
+  "id": "1708",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 10,
+  "id": "1713",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 11,
+  "id": "1730",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 12,
+  "id": "1711",
+  "modell": "haiku",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 13,
+  "id": "1713",
+  "modell": "apertus",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 14,
+  "id": "1716",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 15,
+  "id": "1760",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 16,
+  "id": "1723",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 17,
+  "id": "1717",
+  "modell": "apertus",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 18,
+  "id": "1752",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 19,
+  "id": "1710",
+  "modell": "apertus",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 20,
+  "id": "1720",
+  "modell": "haiku",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 21,
+  "id": "1710",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 22,
+  "id": "1705",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 23,
+  "id": "1757",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "python_besser_oder_gleich"
+ },
+ {
+  "nr": 24,
+  "id": "1726",
+  "modell": "haiku",
+  "A": "python_c3",
+  "B": "modell_c2",
+  "richter": "modell_besser"
+ },
+ {
+  "nr": 25,
+  "id": "1711",
+  "modell": "apertus",
+  "A": "modell_c2",
+  "B": "python_c3",
+  "richter": "modell_besser"
+ }
+]
