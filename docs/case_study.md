@@ -43,7 +43,7 @@ This holds for one task, one data set, German, 100 questions, one data snapshot 
 | EuroLLM 9B (Instruct) | local (llama.cpp, Q4_K_M, YaRN context switch) | weights open (Apache 2.0); filter and post-training dataset released (per the technical report); release of the 9B model's pre-training data is not documented (it is for the larger 22B model) |
 | Ministral 3 8B | local (llama.cpp, Q4_K_M) | weights open, training data not fully open |
 
-The local models ran on a MacBook Air (M4) with 16 GB RAM. **EuroLLM** initially failed on 18 to 19 requests per run. The context switch alone (YaRN, context 8192 instead of 4096) brought that to 0 failures: a setup error, not a model weakness.
+The local models ran on a MacBook Air (M4) with 16 GB RAM. **EuroLLM** initially failed on 18 to 19 requests per run. The context switch alone (YaRN, context 8192 instead of 4096) brought that to 0 failures: a setup error, not a model weakness. This was the original EuroLLM-9B-Instruct release (GGUF build from lmstudio-community, 4,096-token context); the newer 2512 version was not tested.
 
 **Two variants:**
 - **C3 (hybrid):** Python writes the answer itself when the rule layer fully recognises the question (venue, period and type of information), otherwise the model does. Depending on the model, Python wrote 33 to 38 of the 100 answers (routing partly depends on the model).
@@ -179,7 +179,7 @@ The distribution has two peaks. A single median over all answers is misleading: 
 - One task, one data set, German, **one data snapshot**, **one quantisation** (Q4_K_M), one MacBook Air (M4) with 16 GB RAM.
 - 100 questions, only 6 to 18 per category. The uncertainty is roughly ±10 points.
 - The judge is from the same family as Haiku. The hand sample has 25 pairs and one rater; the choices partly mix content and taste.
-- EuroLLM is missing its C2 run. The time check is an approximation. Conversations are not reliably rated.
+- EuroLLM is missing its C2 run. We tested the original EuroLLM-9B-Instruct release; the newer EuroLLM-9B-Instruct-2512 (extended context, improved post-training) was not tested, so the EuroLLM results do not apply to it. The time check is an approximation. Conversations are not reliably rated.
 - **Not measured:** data maintenance and its effort (fixed snapshot), results without the data provided, routing accuracy, time to first token, the effect of the provenance label.
 - The rule layer is a work in progress with known gaps; statements about the rules apply to this rule layer.
 - **Disclosure:** Claude Haiku, the AI judge (Claude Sonnet) and the assistant used to prepare the evaluation all come from Anthropic.
