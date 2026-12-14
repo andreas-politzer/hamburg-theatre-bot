@@ -1,7 +1,7 @@
 """Holt die Rohdaten der Thalia-Spielplan-API (nur Python-Standardbibliothek).
 
-Aufruf (aus dem Projektordner, .venv aktiv):
-    python scripts/fetch_thalia.py
+Aufruf (aus dem Projektordner):
+    uv run python scripts/fetch_thalia.py
 
 Speichert jede API-Seite unverändert unter data/raw/thalia/ und schreibt
 data/raw/thalia/_snapshot.json mit Abrufdatum und Seitenzahl.

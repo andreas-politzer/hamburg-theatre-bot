@@ -1,7 +1,7 @@
 """Theaterbot-API, Version 0.1 (siehe docs/api_contract.md).
 
-Start (aus dem Projektordner, .venv aktiv):
-    python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+Start (aus dem Projektordner):
+    uv run python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
 
 Ohne Angabe startet die echte Pipeline (api/real.py, Variante C3). Fehlen die Termindaten in data/,
 faellt die App mit einer Meldung im Terminal auf den Demo-Modus zurueck (feste Beispielantworten aus

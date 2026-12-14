@@ -1,11 +1,11 @@
 """Matrix-Laeufer: viele Testlaeufe nacheinander, ohne dass jemand daneben sitzen muss.
 
-Beispiele (aus dem Projektordner, .venv aktiv):
-    python -m scripts.run_matrix --dry-run                      # nur anzeigen, was laufen wuerde
-    python -m scripts.run_matrix                                # Standard: Satz 4, 3 Modelle, c3+c2, 3 Wiederholungen
-    python -m scripts.run_matrix --preset gross                 # alles ueber alles (Satz 6,5,4; haiku, apertus, eurollm 8k)
-    python -m scripts.run_matrix --sets 1,2,3,4 --repeats 2
-    python -m scripts.run_matrix --resume results/matrix_<Zeitstempel>   # abgebrochenen Lauf fortsetzen
+Beispiele (aus dem Projektordner):
+    uv run python -m scripts.run_matrix --dry-run                      # nur anzeigen, was laufen wuerde
+    uv run python -m scripts.run_matrix                                # Standard: Satz 4, 3 Modelle, c3+c2, 3 Wiederholungen
+    uv run python -m scripts.run_matrix --preset gross                 # alles ueber alles (Satz 6,5,4; haiku, apertus, eurollm 8k)
+    uv run python -m scripts.run_matrix --sets 1,2,3,4 --repeats 2
+    uv run python -m scripts.run_matrix --resume results/matrix_<Zeitstempel>   # abgebrochenen Lauf fortsetzen
 
 Was es tut: startet fuer lokale Modelle den llama-server selbst (und beendet ihn danach), ruft pro Job
 `scripts.run_tests` in einem frischen Prozess auf, schreibt nach jedem Job ein Manifest (Fortsetzen moeglich)

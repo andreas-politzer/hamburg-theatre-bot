@@ -5,10 +5,11 @@ Stil: 80s Neon Hacker / Synthwave-Akzente, zügiges Pacing, Klick-Effekte, Zeitr
 Voraussetzungen:
   1. Echtes Backend läuft unter http://127.0.0.1:8000/ (THEATERBOT_MOCK=0)
   2. Claude Haiku und Apertus 8B stehen auf status="ready"
-  3. Playwright + Chromium + ffmpeg installiert
+  3. Playwright + Chromium + ffmpeg installiert (Playwright: Gruppe `demo` in pyproject.toml,
+     einmalig: uv sync --group demo && uv run --group demo playwright install chromium)
 
 Aufruf:
-  .venv/bin/python demo/record_demo.py --repo-url "github.com/andreas-politzer/hamburg-theatre-bot"
+  uv run --group demo python demo/record_demo.py --repo-url "github.com/andreas-politzer/hamburg-theatre-bot"
 """
 
 from __future__ import annotations
@@ -356,8 +357,8 @@ def record(repo_url: str, theme: str) -> None:
         from playwright.sync_api import sync_playwright
     except ImportError:
         sys.exit(
-            "Playwright fehlt in .venv. Installiere es mit:\n"
-            "  uv pip install --python .venv/bin/python playwright && .venv/bin/playwright install chromium"
+            "Playwright fehlt. Installiere es mit:\n"
+            "  uv sync --group demo && uv run --group demo playwright install chromium"
         )
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
