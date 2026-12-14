@@ -1,8 +1,8 @@
 """Holt die Detaildaten aller Thalia-Produktionen, die in den Events vorkommen.
 
 Voraussetzung: scripts/fetch_thalia.py ist gelaufen.
-Aufruf (aus dem Projektordner, .venv aktiv):
-    python scripts/fetch_thalia_productions.py
+Aufruf (aus dem Projektordner):
+    uv run python scripts/fetch_thalia_productions.py
 """
 import glob
 import json

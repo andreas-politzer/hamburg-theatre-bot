@@ -1,7 +1,7 @@
 """Stellt die festen Testfragen (je Frage frische Unterhaltung) und speichert alles.
 
-Aufruf (aus dem Projektordner, .venv aktiv):
-    python -m scripts.run_tests
+Aufruf (aus dem Projektordner):
+    uv run python -m scripts.run_tests
 
 Ergebnis: results/run_<Zeitstempel>_<LLM>.json mit Antwort, Dauer und den
 gefundenen Textstuecken pro Frage. Bewertet wird danach nach den festen Regeln.

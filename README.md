@@ -36,11 +36,10 @@ tightly guided tasks with a rule layer it works. Choose the model to fit the tas
 ## Run locally
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+uv sync                # builds .venv from uv.lock (Python 3.12 from .python-version)
 cp .env.example .env   # add your own ANTHROPIC_API_KEY
-python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # real pipeline (data is included, see below)
-THEATERBOT_MOCK=1 python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # demo mode: canned answers, no data, no model
+uv run python -m uvicorn api.app:app --host 127.0.0.1 --port 8000                      # real pipeline (data is included, see below)
+THEATERBOT_MOCK=1 uv run python -m uvicorn api.app:app --host 127.0.0.1 --port 8000    # demo mode: canned answers, no data, no model
 ```
 
 Open `http://127.0.0.1:8000`. Local models run through `llama.cpp` (`llama-server`) and are started from the UI; only
@@ -54,19 +53,18 @@ project) is part of the repository: `data/<house>/produktionen.jsonl` and `termi
 anything. On the first start the app builds the vector index (`local_storage/`, not in the repository) with the
 embedding model `BAAI/bge-m3`; that downloads the model and takes a few minutes.
 
-To refresh the data yourself, the scripts fetch the public sources and rebuild the documents (project folder, `.venv`
-active). A fresh fetch differs from the snapshot and gives different results:
+To refresh the data yourself, the scripts fetch the public sources and rebuild the documents (project folder). A fresh fetch differs from the snapshot and gives different results:
 
 ```bash
-python scripts/fetch_thalia.py
-python scripts/fetch_thalia_productions.py
-python scripts/probe_houses.py
-python -m scripts.build_houses
-python scripts/build_thalia_documents.py
+uv run python scripts/fetch_thalia.py
+uv run python scripts/fetch_thalia_productions.py
+uv run python scripts/probe_houses.py
+uv run python -m scripts.build_houses
+uv run python scripts/build_thalia_documents.py
 ```
 
-Tests without a model (seconds, no cost): `PYTHONPATH=. python tests/test_offers.py`.
-Final test: `python -m scripts.run_matrix --preset duell` (all four models, 100 questions), judge `scripts/judge_duell.py`,
+Tests without a model (seconds, no cost): `uv run python -m tests.test_offers`.
+Final test: `uv run python -m scripts.run_matrix --preset duell` (all four models, 100 questions), judge `scripts/judge_duell.py`,
 check without a judge `scripts/pruefe_termine.py`, timing re-check `scripts/zeitcheck.py`.
 
 ## Known limitations

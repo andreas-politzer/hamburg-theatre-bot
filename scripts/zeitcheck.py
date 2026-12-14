@@ -1,6 +1,6 @@
 """Zeitcheck: dieselben 13 Fragen wie im Abschlusstest (Satz 17), ein lokales Modell, ruhiger Rechner.
-Aufruf (Projektordner, .venv aktiv, nichts anderes auf Port 8080):
-    python -m scripts.zeitcheck apertus      # oder: ministral, eurollm_yarn
+Aufruf (Projektordner, nichts anderes auf Port 8080):
+    uv run python -m scripts.zeitcheck apertus      # oder: ministral, eurollm_yarn
 Vergleicht die neuen Sekunden mit den gespeicherten aus dem Abschlusstest (matrix_20261207_154211)."""
 import json, sys, os
 from pathlib import Path

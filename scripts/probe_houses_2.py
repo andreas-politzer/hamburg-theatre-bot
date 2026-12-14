@@ -1,8 +1,8 @@
 """Zweiter Abruf: Monatsseiten, Detailseiten und Skripte für die restlichen Häuser (nur lesen, lokal).
 
 Voraussetzung: scripts/probe_houses.py ist gelaufen.
-Aufruf (aus dem Projektordner, .venv aktiv):
-    python scripts/probe_houses_2.py
+Aufruf (aus dem Projektordner):
+    uv run python scripts/probe_houses_2.py
 """
 import html
 import re

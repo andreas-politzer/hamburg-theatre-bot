@@ -1,7 +1,7 @@
 """Holt von allen anderen Häusern die Rohseiten bzw. API-Antworten (nur lesen, nur lokal).
 
-Aufruf (aus dem Projektordner, .venv aktiv):
-    python scripts/probe_houses.py
+Aufruf (aus dem Projektordner):
+    uv run python scripts/probe_houses.py
 
 Jede Antwort landet unverändert in data/raw/<haus>/. Am Ende steht eine Tabelle
 mit Status und Größe. Es wird nichts ausgewertet: erst ansehen, dann Parser bauen.
