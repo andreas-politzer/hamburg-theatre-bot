@@ -1,7 +1,7 @@
 """Baut aus den Rohdaten die Dokumente aller (fertigen) Häuser.
 
 Aufruf (aus dem Projektordner):
-    python -m scripts.build_houses [haus ...]
+    uv run python -m scripts.build_houses [haus ...]
 
 Schreibt data/<haus>/produktionen.jsonl und data/<haus>/termine.jsonl.
 """

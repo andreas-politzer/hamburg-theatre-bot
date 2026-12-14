@@ -55,12 +55,18 @@ embedding model `BAAI/bge-m3`; that downloads the model and takes a few minutes.
 
 To refresh the data yourself, the scripts fetch the public sources and rebuild the documents (project folder). A fresh fetch differs from the snapshot and gives different results:
 
+The first group below covers Thalia (its own JSON API), the second group the 11 other houses. Run `probe_houses.py` before `probe_houses_2.py`.
+
 ```bash
+# Thalia (schedule and production details from its JSON API)
 uv run python scripts/fetch_thalia.py
 uv run python scripts/fetch_thalia_productions.py
-uv run python scripts/probe_houses.py
-uv run python -m scripts.build_houses
 uv run python scripts/build_thalia_documents.py
+
+# The 11 other houses (raw pages, then one parser per house)
+uv run python scripts/probe_houses.py
+uv run python scripts/probe_houses_2.py   # extra month and detail pages: Schauspielhaus, Ernst Deutsch, Kammerspiele, Komoedie, Kampnagel
+uv run python -m scripts.build_houses
 ```
 
 Tests without a model (seconds, no cost): `uv run python -m tests.test_offers`.

@@ -1,7 +1,7 @@
 """Wandelt die Thalia-Rohdaten in Dokumente für das RAG um (nur lokal, ohne Netz).
 
 Aufruf (aus dem Projektordner):
-    python scripts/build_thalia_documents.py
+    uv run python scripts/build_thalia_documents.py
 
 Ergebnis:
     data/thalia/produktionen.jsonl  (eine Zeile pro Produktion)
